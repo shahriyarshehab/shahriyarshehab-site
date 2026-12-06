@@ -137,7 +137,7 @@ a { color: inherit; text-decoration: none; }
 .text-link:hover span { transform: translate(3px, -2px); }
 .hero-note { margin-top: 47px; display: flex; align-items: center; gap: 12px; color: #90968f; font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; }
 .hero-note strong { color: #535e57; font-weight: 600; }
-.note-avatar { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid #d4dacf; border-radius: 50%; color: var(--green-dark); font-size: 11px; font-weight: 700; }
+.note-avatar { width: 31px; height: 31px; flex: 0 0 31px; border: 1px solid #d4dacf; border-radius: 50%; object-fit: cover; }
 
 .hero-art {
   position: relative;
@@ -256,17 +256,12 @@ a { color: inherit; text-decoration: none; }
 .about-mark {
   width: 190px;
   height: 190px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgb(68 105 85 / 23%);
+  padding: 6px;
   border-radius: 50%;
-  color: var(--green-dark);
-  font-family: "Noto Sans Bengali", sans-serif;
-  font-size: 52px;
-  font-weight: 700;
-  letter-spacing: -.08em;
+  background: #fffefa;
+  box-shadow: 0 12px 32px rgb(40 66 49 / 12%);
 }
-.about-mark span { color: var(--coral); }
+.about-mark img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 36%; }
 .about-copy { position: relative; z-index: 1; max-width: 520px; }
 .about-copy h2 { margin-top: 12px; font-size: 35px; }
 .about-copy > p:not(.eyebrow) { max-width: 470px; margin: 15px 0 0; color: #778179; font-family: "Noto Sans Bengali", sans-serif; font-size: 12px; line-height: 2; }
@@ -324,7 +319,7 @@ a { color: inherit; text-decoration: none; }
   .hero-art { min-height: 350px; }
   .hero h1 { font-size: clamp(38px, 5.4vw, 48px); }
   .about-section { padding-inline: 42px; grid-template-columns: 150px 1fr; gap: 35px; }
-  .about-mark { width: 145px; height: 145px; font-size: 43px; }
+  .about-mark { width: 145px; height: 145px; }
 }
 
 @media (max-width: 600px) {
@@ -358,7 +353,7 @@ a { color: inherit; text-decoration: none; }
   .card-excerpt { min-height: 0; font-size: 10px; }
   .card-read { margin-top: 10px; font-size: 10px; }
   .about-section { min-height: 0; padding: 32px 24px 38px; grid-template-columns: 1fr; gap: 24px; }
-  .about-mark { width: 88px; height: 88px; font-size: 29px; }
+  .about-mark { width: 88px; height: 88px; }
   .about-copy h2 { font-size: 30px; }
   .about-stamp { top: -25px; right: -45px; width: 125px; height: 125px; font-size: 9px; }
   .newsletter { min-height: 160px; padding-block: 48px; }
