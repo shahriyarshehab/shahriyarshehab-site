@@ -21,21 +21,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/app.css?v=20261206-professional">
+    <link rel="stylesheet" href="/assets/css/app.css?v=20261206-full-post">
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
-    <script src="script.js?v=20261206-theme" defer></script>
+    <script src="script.js?v=20261206-full-post" defer></script>
   </head>
   <body class="min-h-screen bg-paper text-ink antialiased">
     <header class="site-header site-shell flex items-center justify-between">
-      <a class="brand flex items-center gap-3" href="#home" aria-label="শাহরিয়ার শিহাব — হোম">
+      <a class="brand flex items-center gap-3" href="/#home" aria-label="শাহরিয়ার শিহাব — হোম">
         <span class="brand-mark grid place-items-center" aria-hidden="true">শি</span>
         <span class="brand-name font-bold">শাহরিয়ার শিহাব<span class="brand-dot">.</span></span>
       </a>
       <nav class="main-nav flex items-center gap-8" aria-label="প্রধান নেভিগেশন">
-        <a class="nav-link is-current" href="#home">হোম</a>
-        <a class="nav-link" href="#stories">লেখাগুলো</a>
-        <a class="nav-link" href="#about">আমার কথা</a>
+        <a class="nav-link is-current" href="/#home">হোম</a>
+        <a class="nav-link" href="/#stories">লেখাগুলো</a>
+        <a class="nav-link" href="/#about">আমার কথা</a>
       </nav>
       <div class="header-tools flex items-center gap-3">
         <button class="theme-toggle grid place-items-center rounded-full" id="theme-toggle" type="button" aria-label="ডার্ক মোড চালু করুন" aria-pressed="false">
@@ -48,7 +48,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="home-main">
       <section class="hero site-shell" id="home">
         <div class="hero-panel relative grid overflow-hidden">
           <div class="hero-copy relative z-10 flex flex-col items-start">
@@ -138,7 +138,7 @@
       </section>
     </main>
 
-    <footer class="site-footer site-shell">
+    <footer class="site-footer site-shell" id="site-footer">
       <div class="footer-main">
         <div class="footer-profile">
           <a class="brand footer-brand flex items-center gap-3" href="#home">
@@ -164,15 +164,30 @@
       </div>
     </footer>
 
-    <dialog class="story-dialog" id="story-dialog" aria-labelledby="dialog-title">
-      <button class="dialog-close grid place-items-center rounded-full" id="dialog-close" type="button" aria-label="বন্ধ করুন">×</button>
-      <div class="dialog-cover" id="dialog-cover"></div>
-      <article class="dialog-content">
-        <p class="story-meta"><span id="dialog-category"></span><span class="meta-separator">·</span><time id="dialog-date"></time></p>
-        <h2 id="dialog-title"></h2>
-        <p class="dialog-excerpt" id="dialog-excerpt"></p>
-        <div class="article-body" id="dialog-body"></div>
+    <main class="post-page site-shell" id="post-page" hidden>
+      <p class="post-loading" id="post-loading" role="status">পোস্টটি লোড হচ্ছে...</p>
+      <div class="post-not-found" id="post-not-found" hidden>
+        <h1>পোস্টটি পাওয়া যায়নি।</h1>
+        <a class="post-back" href="/#stories">← সব পোস্টে ফিরে যান</a>
+      </div>
+      <article class="post-article" id="post-article" hidden>
+        <a class="post-back" href="/#stories">← সব পোস্টে ফিরে যান</a>
+        <header class="post-header">
+          <p class="post-meta"><span class="post-category" id="post-category"></span><span aria-hidden="true">·</span><time id="post-date"></time></p>
+          <h1 id="post-title"></h1>
+          <p class="post-excerpt" id="post-excerpt"></p>
+          <div class="post-author">
+            <img src="/assets/shahriyar-portrait.jpg" alt="">
+            <span>শাহরিয়ার শিহাব</span>
+          </div>
+        </header>
+        <figure class="post-cover"><img id="post-cover" alt=""></figure>
+        <div class="post-body article-body" id="post-body"></div>
+        <div class="post-end">
+          <p>আরও পোস্ট পড়ুন</p>
+          <a class="closing-button inline-flex items-center gap-3 rounded-full font-semibold" href="/#stories">সব লেখা দেখুন <span aria-hidden="true">↗</span></a>
+        </div>
       </article>
-    </dialog>
+    </main>
   </body>
 </html>

@@ -2,15 +2,28 @@ const postList = document.querySelector("#story-grid");
 const filterList = document.querySelector("#category-filters");
 const searchInput = document.querySelector("#story-search");
 const emptyState = document.querySelector("#empty-state");
-const articleDialog = document.querySelector("#story-dialog");
+const homeMain = document.querySelector("#home-main");
+const homeFooter = document.querySelector("#site-footer");
+const postPage = document.querySelector("#post-page");
+const postLoading = document.querySelector("#post-loading");
+const postNotFound = document.querySelector("#post-not-found");
+const postArticle = document.querySelector("#post-article");
 const heroArt = document.querySelector("#hero-art");
 const themeToggle = document.querySelector("#theme-toggle");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const pageDescription = document.querySelector('meta[name="description"]');
 const fallbackImage = "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85";
+const requestedPost = new URLSearchParams(window.location.search).get("post");
 let stories = [];
 let selectedCategory = "সব লেখা";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear().toLocaleString("bn-BD");
+
+if (requestedPost !== null) {
+  homeMain.hidden = true;
+  homeFooter.hidden = true;
+  postPage.hidden = false;
+}
 
 function applyTheme(theme, persist = false) {
   const isDark = theme === "dark";
@@ -75,14 +88,18 @@ function safeImage(value) {
   }
 }
 
+function storyKey(story) {
+  return `${story.date || ""}|${story.title || ""}`;
+}
+
 function createStoryCard(story, index) {
   const column = document.createElement("div");
   column.className = "story-card-wrap reveal-on-scroll";
   column.style.setProperty("--reveal-delay", `${Math.min(index, 5) * 70}ms`);
-  const button = document.createElement("button");
-  button.className = "story-card group";
-  button.type = "button";
-  button.setAttribute("aria-label", `পোস্ট পড়ুন: ${story.title}`);
+  const link = document.createElement("a");
+  link.className = "story-card group";
+  link.href = `?post=${encodeURIComponent(storyKey(story))}`;
+  link.setAttribute("aria-label", `পোস্ট পড়ুন: ${story.title}`);
 
   const image = document.createElement("span");
   image.className = "card-image";
@@ -117,10 +134,9 @@ function createStoryCard(story, index) {
   read.className = "card-read";
   read.innerHTML = `পুরো পোস্ট <span aria-hidden="true">↗</span>`;
   content.append(meta, title, excerpt, read);
-  button.append(image, content);
-  column.append(button);
-  button.addEventListener("click", () => openStory(story));
-  button.style.setProperty("--card-order", index);
+  link.append(image, content);
+  column.append(link);
+  link.style.setProperty("--card-order", index);
   return column;
 }
 
@@ -172,23 +188,35 @@ function renderMarkdown(markdown) {
   return container;
 }
 
-function openStory(story) {
-  const cover = document.querySelector("#dialog-cover");
-  cover.style.backgroundImage = `url("${safeImage(story.cover)}")`;
-  document.querySelector("#dialog-category").textContent = story.category || "পোস্ট";
-  const date = document.querySelector("#dialog-date");
+function renderPost(story) {
+  postLoading.hidden = true;
+  postNotFound.hidden = true;
+  postArticle.hidden = false;
+  document.querySelector("#post-category").textContent = story.category || "পোস্ট";
+  const date = document.querySelector("#post-date");
   date.dateTime = story.date || "";
   date.textContent = formatDate(story.date);
-  document.querySelector("#dialog-title").textContent = story.title || "";
-  document.querySelector("#dialog-excerpt").textContent = story.excerpt || "";
-  document.querySelector("#dialog-body").replaceChildren(renderMarkdown(story.body));
-  articleDialog.showModal();
+  document.querySelector("#post-title").textContent = story.title || "";
+  document.querySelector("#post-excerpt").textContent = story.excerpt || "";
+  const cover = document.querySelector("#post-cover");
+  cover.src = safeImage(story.cover);
+  cover.alt = story.title || "পোস্টের প্রচ্ছদ";
+  cover.addEventListener("error", () => {
+    cover.src = fallbackImage;
+  }, { once: true });
+  document.querySelector("#post-body").replaceChildren(renderMarkdown(story.body));
+  document.title = `${story.title || "ব্লগ পোস্ট"} — শাহরিয়ার শিহাব`;
+  pageDescription.content = story.excerpt || "শাহরিয়ার শিহাবের ব্যক্তিগত ব্লগ পোস্ট।";
 }
 
-document.querySelector("#dialog-close").addEventListener("click", () => articleDialog.close());
-articleDialog.addEventListener("click", (event) => {
-  if (event.target === articleDialog) articleDialog.close();
-});
+function renderPostNotFound() {
+  postLoading.hidden = true;
+  postArticle.hidden = true;
+  postNotFound.hidden = false;
+  document.title = "পোস্ট পাওয়া যায়নি — শাহরিয়ার শিহাব";
+  pageDescription.content = "অনুরোধ করা ব্লগ পোস্টটি পাওয়া যায়নি।";
+}
+
 searchInput.addEventListener("input", renderStories);
 
 fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
@@ -199,6 +227,13 @@ fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
   .then((data) => {
     stories = Array.isArray(data.posts) ? data.posts.filter((story) => story.published !== false) : [];
     stories.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (requestedPost !== null) {
+      const story = stories.find((item) => storyKey(item) === requestedPost);
+      if (story) renderPost(story);
+      else renderPostNotFound();
+      return;
+    }
+
     if (stories.length > 0) {
       heroArt.style.backgroundImage = `url("${safeImage(stories[0].cover)}")`;
       document.querySelector("#hero-title").textContent = stories[0].title || "ছোট ছোট মুহূর্ত, নতুন নতুন লেখা";
@@ -208,5 +243,9 @@ fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
   })
   .catch((error) => {
     console.error(error);
+    if (requestedPost !== null) {
+      postLoading.textContent = "পোস্টটি লোড করা যায়নি। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।";
+      return;
+    }
     postList.innerHTML = '<p class="loading-note">লেখাগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
   });

@@ -995,103 +995,171 @@
   font-size: 9px;
 }
 
-.story-dialog {
-  position: fixed;
-  width: min(760px, calc(100% - 28px));
-  max-width: none;
-  max-height: min(90vh, 960px);
-  padding: 0;
-  overflow: auto;
-  border: 1px solid rgb(255 255 255 / 40%);
-  border-radius: 22px;
-  background: #fffdfa;
-  color: var(--color-ink);
-  box-shadow: 0 35px 100px rgb(10 8 15 / 40%);
+.post-page {
+  min-height: calc(100vh - 88px);
+  padding-block: 35px 90px;
 }
 
-.story-dialog[open] {
-  animation: dialog-arrive .3s cubic-bezier(.2, .75, .25, 1) both;
-}
-
-.story-dialog::backdrop {
-  background: rgb(21 18 26 / 72%);
-  backdrop-filter: blur(8px);
-}
-
-.dialog-close {
-  position: sticky;
-  z-index: 2;
-  top: 15px;
-  float: right;
-  width: 40px;
-  height: 40px;
-  margin: 15px 15px -55px 0;
-  border: 1px solid rgb(255 255 255 / 50%);
-  background: rgb(27 25 32 / 70%);
-  color: white;
-  cursor: pointer;
-  font-size: 24px;
-  line-height: 1;
-  backdrop-filter: blur(8px);
-  transition: transform .2s ease, background .2s ease;
-}
-
-.dialog-close:hover {
-  background: var(--color-accent);
-  color: var(--color-ink);
-  transform: rotate(90deg);
-}
-
-.dialog-cover {
-  min-height: 280px;
-  background-color: #d8d8cf;
-  background-position: center;
-  background-size: cover;
-}
-
-.dialog-content {
-  padding: 34px clamp(23px, 7vw, 62px) 55px;
-}
-
-.dialog-content h2 {
-  margin: 15px 0 10px;
-  font-family: "Noto Sans Bengali", sans-serif;
-  font-size: clamp(27px, 5vw, 39px);
-  font-weight: 800;
-  line-height: 1.5;
-}
-
-.dialog-excerpt {
+.post-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--color-muted);
   font-family: "Noto Sans Bengali", sans-serif;
-  font-size: 13px;
+  font-size: 11px;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.post-back:hover {
+  color: var(--color-ink);
+  transform: translateX(-3px);
+}
+
+.post-article {
+  max-width: 860px;
+  margin: 30px auto 0;
+}
+
+.post-header {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.post-meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.post-category {
+  color: #735bdc;
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-weight: 700;
+}
+
+.post-header h1,
+.post-not-found h1 {
+  margin: 18px 0 12px;
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.post-excerpt {
+  max-width: 660px;
+  margin: 0 auto;
+  color: var(--color-muted);
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-size: 14px;
   line-height: 2;
 }
 
+.post-author {
+  margin-top: 21px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.post-author img {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--color-line);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-cover {
+  margin: 34px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: #d8d8cf;
+  aspect-ratio: 16 / 8;
+}
+
+.post-cover img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.post-loading,
+.post-not-found {
+  padding-block: 100px;
+  color: var(--color-muted);
+  font-family: "Noto Sans Bengali", sans-serif;
+  text-align: center;
+}
+
+.post-not-found h1 {
+  font-size: clamp(28px, 4vw, 42px);
+}
+
 .article-body {
-  margin-top: 28px;
+  max-width: 700px;
+  margin: 42px auto 0;
   color: #4f4b52;
   font-family: "Noto Sans Bengali", sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 2.15;
   overflow-wrap: anywhere;
 }
 
 .article-body p {
-  margin: 0 0 18px;
+  margin: 0 0 22px;
 }
 
 .article-body h2,
 .article-body h3 {
-  margin: 28px 0 10px;
+  margin: 36px 0 14px;
   color: var(--color-ink);
   line-height: 1.6;
+}
+
+.article-body h2 {
+  font-size: 26px;
+}
+
+.article-body h3 {
+  font-size: 21px;
 }
 
 .article-body a {
   color: #6a54d5;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.post-end {
+  max-width: 700px;
+  margin: 55px auto 0;
+  padding-top: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--color-line);
+}
+
+.post-end p {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-size: 12px;
 }
 
 :where(a, button, input, textarea):focus-visible {
@@ -1871,17 +1939,6 @@
   }
 }
 
-@keyframes dialog-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (max-width: 900px) {
   .site-shell {
     width: min(100% - 44px, 760px);
@@ -2190,18 +2247,47 @@
     font-size: 9px;
   }
 
-  .story-dialog {
-    width: calc(100% - 18px);
-    max-height: 94vh;
-    border-radius: 17px;
+  .post-page {
+    min-height: calc(100vh - 72px);
+    padding-block: 22px 60px;
   }
 
-  .dialog-cover {
-    min-height: 190px;
+  .post-article {
+    margin-top: 24px;
   }
 
-  .dialog-content {
-    padding: 25px 21px 36px;
+  .post-header h1 {
+    margin-top: 14px;
+    font-size: clamp(29px, 8vw, 40px);
+  }
+
+  .post-excerpt {
+    font-size: 12px;
+  }
+
+  .post-cover {
+    margin-top: 25px;
+    border-radius: 14px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .article-body {
+    margin-top: 30px;
+    font-size: 14px;
+  }
+
+  .article-body h2 {
+    font-size: 22px;
+  }
+
+  .article-body h3 {
+    font-size: 18px;
+  }
+
+  .post-end {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 38px;
   }
 
   .editor-header {
@@ -2504,16 +2590,16 @@
   color: #aaa3b1;
 }
 
-:root[data-theme="dark"] .story-dialog {
+:root[data-theme="dark"] .post-category,
+:root[data-theme="dark"] .article-body a {
+  color: #c2b5ff;
+}
+
+:root[data-theme="dark"] .post-cover {
   border-color: #494351;
-  background: #1a1820;
-  color: #f3efe8;
+  background: #26222d;
 }
 
 :root[data-theme="dark"] .article-body {
   color: #d1cbd5;
-}
-
-:root[data-theme="dark"] .article-body a {
-  color: #c2b5ff;
 }
