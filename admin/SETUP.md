@@ -30,4 +30,4 @@ The Worker deploy output includes its `workers.dev` URL. Set that URL in `admin/
 window.ADMIN_API_URL = "https://shahriyar-vlog-admin.YOUR-SUBDOMAIN.workers.dev";
 ```
 
-Replace the example URL with the actual Worker URL, commit, and push the change. GitHub Pages will deploy the updated admin page. Sign in at `/admin/`; posts saved there are committed to `content/posts.json` and published by the Pages workflow.
+Replace the example URL with the actual Worker URL, commit, and push the change. GitHub Pages will deploy the updated admin page. Sign in at `/admin/`; posts saved there are committed to `content/posts.json` and published by the Pages workflow. Cover photos uploaded from the editor are validated and saved under `assets/uploads/` (up to 5 MB per image); choose an uploaded photo, then save the post to publish it.

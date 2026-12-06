@@ -9,6 +9,11 @@ const titleInput = document.querySelector("#story-title");
 const dateInput = document.querySelector("#story-date");
 const categoryInput = document.querySelector("#story-category");
 const coverInput = document.querySelector("#story-cover");
+const photoInput = document.querySelector("#cover-photo");
+const uploadPhotoButton = document.querySelector("#upload-photo");
+const photoPreview = document.querySelector("#photo-preview");
+const photoPreviewImage = document.querySelector("#photo-preview-image");
+const photoStatus = document.querySelector("#photo-status");
 const excerptInput = document.querySelector("#story-excerpt");
 const bodyInput = document.querySelector("#story-body");
 const publishedInput = document.querySelector("#story-published");
@@ -20,6 +25,8 @@ let posts = [];
 let contentSha = "";
 let activeIndex = -1;
 let messageTimer;
+let photoPreviewUrl = "";
+const maximumPhotoBytes = 5 * 1024 * 1024;
 
 function showNotice(element, message, isError = true) {
   element.textContent = message;
@@ -65,6 +72,40 @@ function clearSession() {
   }
 }
 
+function showPhotoPreview(source, isLocalFile = false) {
+  if (photoPreviewUrl) {
+    URL.revokeObjectURL(photoPreviewUrl);
+    photoPreviewUrl = "";
+  }
+  if (!source) {
+    photoPreview.hidden = true;
+    photoPreviewImage.removeAttribute("src");
+    return;
+  }
+  if (isLocalFile) {
+    photoPreviewUrl = URL.createObjectURL(source);
+    photoPreviewImage.src = photoPreviewUrl;
+  } else {
+    photoPreviewImage.src = source;
+  }
+  photoPreview.hidden = false;
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("ছবিটি পড়া যায়নি। আবার চেষ্টা করুন।"));
+        return;
+      }
+      resolve(reader.result);
+    }, { once: true });
+    reader.addEventListener("error", () => reject(new Error("ছবিটি পড়া যায়নি। আবার চেষ্টা করুন।")), { once: true });
+    reader.readAsDataURL(file);
+  });
+}
+
 function renderPostList() {
   storyList.replaceChildren();
   posts.forEach((post, index) => {
@@ -91,6 +132,10 @@ function selectPost(index) {
   dateInput.value = post.date || "";
   categoryInput.value = post.category || "";
   coverInput.value = post.cover || "";
+  photoInput.value = "";
+  uploadPhotoButton.disabled = true;
+  photoStatus.textContent = "";
+  showPhotoPreview(coverInput.value);
   excerptInput.value = post.excerpt || "";
   bodyInput.value = post.body || "";
   publishedInput.checked = post.published !== false;
@@ -105,6 +150,10 @@ function selectPost(index) {
 function startNewPost() {
   activeIndex = -1;
   storyForm.reset();
+  photoInput.value = "";
+  uploadPhotoButton.disabled = true;
+  photoStatus.textContent = "";
+  showPhotoPreview("");
   dateInput.value = new Date().toISOString().slice(0, 10);
   publishedInput.checked = true;
   document.querySelector("#editor-mode").textContent = "নতুন গল্প";
@@ -177,6 +226,69 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
 });
 
 document.querySelector("#new-story").addEventListener("click", startNewPost);
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files?.[0];
+  if (!file) {
+    uploadPhotoButton.disabled = true;
+    return;
+  }
+  if (file.size > maximumPhotoBytes) {
+    uploadPhotoButton.disabled = true;
+    photoStatus.textContent = "ছবির আকার ৫ MB-এর কম হতে হবে।";
+    showPhotoPreview(coverInput.value);
+    return;
+  }
+  coverInput.value = "";
+  uploadPhotoButton.disabled = false;
+  photoStatus.textContent = "প্রিভিউ · আপলোড করতে বোতাম চাপুন";
+  showPhotoPreview(file, true);
+});
+
+coverInput.addEventListener("input", () => {
+  photoInput.value = "";
+  uploadPhotoButton.disabled = true;
+  photoStatus.textContent = coverInput.value ? "URL প্রিভিউ" : "";
+  showPhotoPreview(coverInput.value.trim());
+});
+
+uploadPhotoButton.addEventListener("click", async () => {
+  const file = photoInput.files?.[0];
+  if (!file) {
+    showNotice(editorMessage, "আগে একটি ছবি বেছে নিন।");
+    return;
+  }
+  uploadPhotoButton.disabled = true;
+  photoStatus.textContent = "ছবি আপলোড হচ্ছে...";
+  try {
+    const data = await readFileAsDataUrl(file);
+    const result = await apiRequest("/api/upload", {
+      method: "POST",
+      body: JSON.stringify({ data }),
+    });
+    if (typeof result.path !== "string" || !/^\/assets\/uploads\/[\w-]+\.(?:jpg|png|webp|gif)$/.test(result.path)) {
+      throw new Error("সার্ভার ছবির ঠিকানা নিশ্চিত করতে পারেনি।");
+    }
+    coverInput.value = result.path;
+    photoInput.value = "";
+    photoStatus.textContent = "ছবি আপলোড হয়েছে · পোস্ট সংরক্ষণ করুন";
+    showPhotoPreview(result.path);
+    showNotice(editorMessage, "ছবিটি GitHub-এ আপলোড হয়েছে। পোস্ট সংরক্ষণ করলে এটি সাইটে দেখা যাবে।", false);
+  } catch (error) {
+    photoStatus.textContent = "আপলোড হয়নি · আবার চেষ্টা করুন";
+    showNotice(editorMessage, error.message);
+  } finally {
+    uploadPhotoButton.disabled = !photoInput.files?.length;
+  }
+});
+
+document.querySelector("#remove-photo").addEventListener("click", () => {
+  coverInput.value = "";
+  photoInput.value = "";
+  uploadPhotoButton.disabled = true;
+  photoStatus.textContent = "";
+  showPhotoPreview("");
+});
 
 document.querySelector("#logout-button").addEventListener("click", () => {
   clearSession();

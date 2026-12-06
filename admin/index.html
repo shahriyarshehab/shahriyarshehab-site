@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f7f4">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: blob:; connect-src https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>লেখালেখি · শাহরিয়ার শিহাব</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,8 +56,18 @@
               <div><label for="story-date">তারিখ</label><input id="story-date" name="date" type="date" required></div>
               <div><label for="story-category">বিভাগ</label><input id="story-category" name="category" maxlength="50" placeholder="যেমন: ভ্রমণ" required></div>
             </div>
-            <label for="story-cover">প্রচ্ছদ ছবির URL</label>
-            <input id="story-cover" name="cover" type="url" placeholder="https://...">
+            <label for="cover-photo">প্রচ্ছদ ছবি</label>
+            <div class="photo-upload">
+              <input id="cover-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="photo-help">
+              <button class="preview-toggle" id="upload-photo" type="button" disabled>ছবি আপলোড করুন</button>
+            </div>
+            <p class="photo-help" id="photo-help">JPG, PNG, WebP বা GIF · সর্বোচ্চ ৫ MB</p>
+            <div class="photo-preview" id="photo-preview" hidden>
+              <img id="photo-preview-image" alt="প্রচ্ছদ ছবির প্রিভিউ">
+              <div><span class="photo-status" id="photo-status" role="status"></span><button class="delete-button" id="remove-photo" type="button">ছবি সরান</button></div>
+            </div>
+            <label for="story-cover">অথবা ছবির URL দিন</label>
+            <input id="story-cover" name="cover" type="text" inputmode="url" maxlength="2048" placeholder="https://... অথবা /assets/...">
             <label for="story-excerpt">ছোট্ট পরিচিতি</label>
             <textarea id="story-excerpt" name="excerpt" rows="2" maxlength="500" placeholder="গল্পটির এক-দুই লাইনের পরিচিতি..." required></textarea>
             <div class="body-heading"><label for="story-body">গল্প <span>Markdown সমর্থিত</span></label><button class="preview-toggle" id="preview-toggle" type="button">প্রিভিউ</button></div>

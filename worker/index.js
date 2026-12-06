@@ -1,6 +1,8 @@
 const encoder = new TextEncoder();
 const sessionLifetimeSeconds = 60 * 60;
 const githubApiVersion = "2022-11-28";
+const maximumImageBytes = 5 * 1024 * 1024;
+const maximumUploadRequestBytes = 7_000_000;
 
 function jsonResponse(request, data, status, env) {
   const headers = new Headers({
@@ -91,6 +93,34 @@ function encodeGitHubFile(content) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
   }
   return btoa(binary);
+}
+
+async function readBoundedBody(request, maximumBytes, message) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maximumBytes) {
+        await reader.cancel();
+        throw Object.assign(new Error(message), { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 function validatePosts(value) {
@@ -184,6 +214,72 @@ async function savePosts(request, env) {
   return { sha: result.content.sha };
 }
 
+function validateUploadedImage(dataUrl) {
+  const match = typeof dataUrl === "string"
+    ? /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl)
+    : null;
+  if (!match) throw Object.assign(new Error("JPG, PNG, WebP অথবা GIF ছবি বেছে নিন।"), { status: 400 });
+
+  const [, contentType, base64] = match;
+  let bytes;
+  try {
+    const binary = atob(base64);
+    bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  } catch {
+    throw Object.assign(new Error("ছবির ফাইলটি সঠিকভাবে পড়া যায়নি।"), { status: 400 });
+  }
+  if (!bytes.length || bytes.length > maximumImageBytes) {
+    throw Object.assign(new Error("ছবির আকার ৫ MB-এর কম হতে হবে।"), { status: 413 });
+  }
+
+  const startsWith = (...signature) => signature.every((byte, index) => bytes[index] === byte);
+  const ascii = (start, length) => String.fromCharCode(...bytes.subarray(start, start + length));
+  let extension;
+  if (contentType === "image/jpeg" && startsWith(0xff, 0xd8, 0xff)) extension = "jpg";
+  else if (contentType === "image/png" && startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) extension = "png";
+  else if (contentType === "image/webp" && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") extension = "webp";
+  else if (contentType === "image/gif" && ["GIF87a", "GIF89a"].includes(ascii(0, 6))) extension = "gif";
+  else throw Object.assign(new Error("ছবির ফাইলের ধরনটি সঠিক নয়।"), { status: 400 });
+
+  return { base64, extension };
+}
+
+async function uploadImage(request, env) {
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > maximumUploadRequestBytes) {
+    throw Object.assign(new Error("ছবির আপলোডটি অনেক বড়। ৫ MB-এর কম ছবি বেছে নিন।"), { status: 413 });
+  }
+
+  const rawBody = await readBoundedBody(request, maximumUploadRequestBytes, "ছবির আপলোডটি অনেক বড়। ৫ MB-এর কম ছবি বেছে নিন।");
+  let body;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    throw Object.assign(new Error("ছবির তথ্য সঠিক JSON নয়।"), { status: 400 });
+  }
+
+  const { base64, extension } = validateUploadedImage(body?.data);
+  const path = `assets/uploads/cover-${crypto.randomUUID()}.${extension}`;
+  const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`;
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: githubHeaders(env),
+    body: JSON.stringify({
+      message: "Upload vlog cover photo",
+      content: base64,
+      branch: env.GITHUB_BRANCH,
+    }),
+  });
+  if (!response.ok) {
+    throw Object.assign(new Error("ছবিটি GitHub-এ সংরক্ষণ করা যায়নি। GitHub token-এর Contents write access যাচাই করুন।"), { status: 502 });
+  }
+  const result = await response.json();
+  if (result.content?.path !== path) {
+    throw Object.assign(new Error("GitHub ছবির আপলোড নিশ্চিত করতে পারেনি।"), { status: 502 });
+  }
+  return { path: `/${path}` };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -237,6 +333,16 @@ export default {
         return jsonResponse(request, { error: error.message }, error.status || 400, env);
       }
       return jsonResponse(request, result, 200, env);
+    }
+
+    if (url.pathname === "/api/upload" && request.method === "POST") {
+      if (!(await authorized(request, env))) return jsonResponse(request, { error: "সেশন শেষ হয়েছে। আবার সাইন ইন করুন।" }, 401, env);
+      try {
+        return jsonResponse(request, await uploadImage(request, env), 200, env);
+      } catch (error) {
+        const status = Number.isInteger(error.status) ? error.status : 502;
+        return jsonResponse(request, { error: error.message }, status, env);
+      }
     }
 
     return jsonResponse(request, { error: "এই ঠিকানাটি পাওয়া যায়নি।" }, 404, env);
