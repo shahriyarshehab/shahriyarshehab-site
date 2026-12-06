@@ -1,11 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Stories admin · Shahriyar Shehab</title>
+    <meta name="theme-color" content="#f6f7f4">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>লেখালেখি · শাহরিয়ার শিহাব</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+    <script src="settings.js" defer></script>
+    <script src="admin.js" defer></script>
   </head>
   <body>
-    <script src="https://cdn.jsdelivr.net/npm/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <main class="auth-shell" id="login-screen">
+      <a class="back-link" href="/">← সাইটে ফিরে যান</a>
+      <section class="login-card">
+        <a class="brand" href="/" aria-label="সাইটে ফিরে যান"><span class="brand-mark">শি</span><span>শাহরিয়ার শিহাব<span class="brand-dot">.</span></span></a>
+        <p class="eyebrow">ব্যক্তিগত লেখার জায়গা</p>
+        <h1>আবার স্বাগতম।</h1>
+        <p class="login-copy">আপনার লেখা খুলতে অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন।</p>
+        <form id="login-form">
+          <label for="username">ইউজারনেম</label>
+          <input id="username" name="username" autocomplete="username" required>
+          <label for="password">পাসওয়ার্ড</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="primary-button" type="submit">সাইন ইন করুন <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="notice" id="login-message" role="status" hidden></p>
+        <p class="login-footnote">আপনার সেশন এই ব্রাউজার ট্যাব বন্ধ করলে শেষ হবে।</p>
+      </section>
+    </main>
+
+    <main class="editor-shell" id="editor-screen" hidden>
+      <header class="editor-header">
+        <a class="brand" href="/"><span class="brand-mark">শি</span><span>শাহরিয়ার শিহাব<span class="brand-dot">.</span></span></a>
+        <div class="header-actions">
+          <a class="site-link" href="/" target="_blank" rel="noreferrer">সাইট দেখুন ↗</a>
+          <button class="quiet-button" id="logout-button" type="button">লগ আউট</button>
+        </div>
+      </header>
+      <div class="editor-layout">
+        <aside class="story-sidebar">
+          <div class="sidebar-heading"><div><p class="eyebrow">আপনার নোটবুক</p><h2>গল্পগুলো</h2></div><button class="add-button" id="new-story" type="button" aria-label="নতুন গল্প লিখুন">+</button></div>
+          <div class="story-list" id="story-list"></div>
+          <p class="sidebar-note">সংরক্ষণ করলে গল্পটি GitHub-এ প্রকাশের জন্য জমা হবে।</p>
+        </aside>
+        <section class="writing-panel">
+          <div class="panel-topline"><span class="eyebrow" id="editor-mode">নতুন গল্প</span><span class="save-state" id="save-state" role="status"></span></div>
+          <form id="story-form">
+            <label for="story-title">শিরোনাম</label>
+            <input id="story-title" name="title" class="title-input" maxlength="160" placeholder="গল্পের শিরোনাম লিখুন..." required>
+            <div class="field-row">
+              <div><label for="story-date">তারিখ</label><input id="story-date" name="date" type="date" required></div>
+              <div><label for="story-category">বিভাগ</label><input id="story-category" name="category" maxlength="50" placeholder="যেমন: ভ্রমণ" required></div>
+            </div>
+            <label for="story-cover">প্রচ্ছদ ছবির URL</label>
+            <input id="story-cover" name="cover" type="url" placeholder="https://...">
+            <label for="story-excerpt">ছোট্ট পরিচিতি</label>
+            <textarea id="story-excerpt" name="excerpt" rows="2" maxlength="500" placeholder="গল্পটির এক-দুই লাইনের পরিচিতি..." required></textarea>
+            <div class="body-heading"><label for="story-body">গল্প <span>Markdown সমর্থিত</span></label><button class="preview-toggle" id="preview-toggle" type="button">প্রিভিউ</button></div>
+            <textarea id="story-body" name="body" class="body-input" rows="13" placeholder="আপনার গল্প লিখুন..." required></textarea>
+            <article class="markdown-preview" id="markdown-preview" hidden></article>
+            <div class="form-footer">
+              <label class="publish-toggle"><input id="story-published" type="checkbox" checked><span class="toggle-ui"></span><span>সাইটে প্রকাশিত</span></label>
+              <div class="form-actions"><button class="delete-button" id="delete-story" type="button" hidden>মুছে ফেলুন</button><button class="primary-button save-button" type="submit">সংরক্ষণ করুন <span aria-hidden="true">↗</span></button></div>
+            </div>
+          </form>
+        </section>
+      </div>
+      <p class="global-message" id="editor-message" role="status" hidden></p>
+    </main>
   </body>
 </html>

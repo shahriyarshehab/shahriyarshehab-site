@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shahriyar-vlog-admin",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://xn--d6bfcb1adreyqedgf.xn--45bl4db.xn--54b7fta0cc",
+    "GITHUB_OWNER": "shahriyarshehab",
+    "GITHUB_REPO": "shahriyarshehab-site",
+    "GITHUB_BRANCH": "main"
+  },
+  "ratelimits": [
+    {
+      "name": "LOGIN_LIMITER",
+      "namespace_id": "73129841",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
+}

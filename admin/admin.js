@@ -1,0 +1,234 @@
+const apiUrl = typeof window.ADMIN_API_URL === "string" ? window.ADMIN_API_URL.replace(/\/+$/, "") : "";
+const loginScreen = document.querySelector("#login-screen");
+const editorScreen = document.querySelector("#editor-screen");
+const loginMessage = document.querySelector("#login-message");
+const editorMessage = document.querySelector("#editor-message");
+const storyList = document.querySelector("#story-list");
+const storyForm = document.querySelector("#story-form");
+const titleInput = document.querySelector("#story-title");
+const dateInput = document.querySelector("#story-date");
+const categoryInput = document.querySelector("#story-category");
+const coverInput = document.querySelector("#story-cover");
+const excerptInput = document.querySelector("#story-excerpt");
+const bodyInput = document.querySelector("#story-body");
+const publishedInput = document.querySelector("#story-published");
+const preview = document.querySelector("#markdown-preview");
+const previewToggle = document.querySelector("#preview-toggle");
+let sessionToken = "";
+let posts = [];
+let contentSha = "";
+let activeIndex = -1;
+let messageTimer;
+
+function showNotice(element, message, isError = true) {
+  element.textContent = message;
+  element.classList.toggle("is-error", isError);
+  element.hidden = false;
+  if (element === editorMessage) {
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { element.hidden = true; }, 5000);
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  if (!apiUrl) throw new Error("Cloudflare admin API is not configured yet.");
+  const response = await fetch(`${apiUrl}${path}`, {
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+      ...options.headers,
+    },
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(`Admin service returned an invalid response (${response.status}).`);
+  }
+  if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+  return result;
+}
+
+function renderPostList() {
+  storyList.replaceChildren();
+  posts.forEach((post, index) => {
+    const button = document.createElement("button");
+    button.className = `story-list-item${index === activeIndex ? " is-active" : ""}`;
+    button.type = "button";
+    const title = document.createElement("span");
+    title.className = "story-list-title";
+    title.textContent = post.title || "শিরোনামহীন গল্প";
+    const meta = document.createElement("span");
+    meta.className = "story-list-meta";
+    meta.textContent = `${post.category || "গল্প"} · ${post.published === false ? "খসড়া" : "প্রকাশিত"}`;
+    button.append(title, meta);
+    button.addEventListener("click", () => selectPost(index));
+    storyList.append(button);
+  });
+}
+
+function selectPost(index) {
+  activeIndex = index;
+  const post = posts[index];
+  if (!post) return;
+  titleInput.value = post.title || "";
+  dateInput.value = post.date || "";
+  categoryInput.value = post.category || "";
+  coverInput.value = post.cover || "";
+  excerptInput.value = post.excerpt || "";
+  bodyInput.value = post.body || "";
+  publishedInput.checked = post.published !== false;
+  document.querySelector("#editor-mode").textContent = "গল্প সম্পাদনা";
+  document.querySelector("#delete-story").hidden = false;
+  bodyInput.hidden = false;
+  preview.hidden = true;
+  previewToggle.textContent = "প্রিভিউ";
+  renderPostList();
+}
+
+function startNewPost() {
+  activeIndex = -1;
+  storyForm.reset();
+  dateInput.value = new Date().toISOString().slice(0, 10);
+  publishedInput.checked = true;
+  document.querySelector("#editor-mode").textContent = "নতুন গল্প";
+  document.querySelector("#delete-story").hidden = true;
+  bodyInput.hidden = false;
+  preview.hidden = true;
+  previewToggle.textContent = "প্রিভিউ";
+  renderPostList();
+  titleInput.focus();
+}
+
+function renderMarkdown() {
+  preview.textContent = bodyInput.value || "আপনার গল্পের প্রিভিউ এখানে দেখা যাবে।";
+}
+
+async function openEditor() {
+  const result = await apiRequest("/api/content");
+  if (!Array.isArray(result.posts) || typeof result.sha !== "string") {
+    throw new Error("The content service returned an invalid post list.");
+  }
+  posts = result.posts;
+  contentSha = result.sha;
+  loginScreen.hidden = true;
+  editorScreen.hidden = false;
+  renderPostList();
+  if (posts.length) selectPost(0);
+  else startNewPost();
+}
+
+function formPost() {
+  return {
+    title: titleInput.value.trim(),
+    date: dateInput.value,
+    category: categoryInput.value.trim(),
+    cover: coverInput.value.trim(),
+    excerpt: excerptInput.value.trim(),
+    published: publishedInput.checked,
+    body: bodyInput.value.trim(),
+  };
+}
+
+document.querySelector("#login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  button.disabled = true;
+  loginMessage.hidden = true;
+  try {
+    const response = await apiRequest("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: document.querySelector("#username").value.trim(),
+        password: document.querySelector("#password").value,
+      }),
+    });
+    if (typeof response.token !== "string" || !response.token) throw new Error("Sign-in response was incomplete.");
+    sessionToken = response.token;
+    await openEditor();
+  } catch (error) {
+    sessionToken = "";
+    showNotice(loginMessage, error.message);
+  } finally {
+    button.disabled = false;
+    document.querySelector("#password").value = "";
+  }
+});
+
+document.querySelector("#new-story").addEventListener("click", startNewPost);
+
+document.querySelector("#logout-button").addEventListener("click", () => {
+  sessionToken = "";
+  posts = [];
+  contentSha = "";
+  editorScreen.hidden = true;
+  loginScreen.hidden = false;
+  document.querySelector("#login-form").reset();
+  document.querySelector("#username").focus();
+});
+
+storyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const saveButton = storyForm.querySelector(".save-button");
+  saveButton.disabled = true;
+  document.querySelector("#save-state").textContent = "সংরক্ষণ হচ্ছে...";
+  try {
+    const post = formPost();
+    const nextPosts = [...posts];
+    if (activeIndex === -1) nextPosts.unshift(post);
+    else nextPosts[activeIndex] = post;
+
+    const result = await apiRequest("/api/content", {
+      method: "PUT",
+      body: JSON.stringify({ posts: nextPosts, sha: contentSha }),
+    });
+    if (typeof result.sha !== "string") throw new Error("The server did not confirm the save.");
+    posts = nextPosts;
+    contentSha = result.sha;
+    activeIndex = activeIndex === -1 ? 0 : activeIndex;
+    renderPostList();
+    document.querySelector("#save-state").textContent = "সংরক্ষিত";
+    showNotice(editorMessage, "গল্পটি GitHub-এ সংরক্ষিত হয়েছে। সাইট আপডেট হতে কিছুক্ষণ লাগতে পারে।", false);
+  } catch (error) {
+    document.querySelector("#save-state").textContent = "";
+    showNotice(editorMessage, error.message);
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+document.querySelector("#delete-story").addEventListener("click", async () => {
+  if (activeIndex < 0 || !window.confirm("এই গল্পটি মুছে ফেলতে চান?")) return;
+  const button = document.querySelector("#delete-story");
+  button.disabled = true;
+  try {
+    const nextPosts = posts.filter((_, index) => index !== activeIndex);
+    const result = await apiRequest("/api/content", {
+      method: "PUT",
+      body: JSON.stringify({ posts: nextPosts, sha: contentSha }),
+    });
+    if (typeof result.sha !== "string") throw new Error("The server did not confirm the deletion.");
+    posts = nextPosts;
+    contentSha = result.sha;
+    if (posts.length) selectPost(Math.min(activeIndex, posts.length - 1));
+    else startNewPost();
+    showNotice(editorMessage, "গল্পটি মুছে ফেলা হয়েছে।", false);
+  } catch (error) {
+    showNotice(editorMessage, error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+previewToggle.addEventListener("click", () => {
+  const showPreview = preview.hidden;
+  if (showPreview) renderMarkdown();
+  preview.hidden = !showPreview;
+  bodyInput.hidden = showPreview;
+  previewToggle.textContent = showPreview ? "লিখুন" : "প্রিভিউ";
+});
+
+if (!apiUrl) {
+  showNotice(loginMessage, "অ্যাডমিন সার্ভার এখনো কনফিগার করা হয়নি। Cloudflare Worker চালু হলে এই ফর্মে সাইন ইন করা যাবে।");
+}
