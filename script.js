@@ -54,10 +54,10 @@ function safeImage(value) {
 
 function createStoryCard(story, index) {
   const column = document.createElement("div");
-  column.className = "col-12 col-md-6 col-lg-4 d-flex reveal-on-scroll";
+  column.className = "story-card-wrap reveal-on-scroll";
   column.style.setProperty("--reveal-delay", `${Math.min(index, 5) * 70}ms`);
   const button = document.createElement("button");
-  button.className = "story-card w-100";
+  button.className = "story-card group";
   button.type = "button";
   button.setAttribute("aria-label", `পোস্ট পড়ুন: ${story.title}`);
 
@@ -185,5 +185,5 @@ fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
   })
   .catch((error) => {
     console.error(error);
-    postList.innerHTML = '<p class="loading-note col-12">লেখাগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
+    postList.innerHTML = '<p class="loading-note">লেখাগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
   });
