@@ -136,7 +136,7 @@ articleDialog.addEventListener("click", (event) => {
 });
 searchInput.addEventListener("input", renderStories);
 
-fetch("content/posts.json")
+fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
   .then((response) => {
     if (!response.ok) throw new Error(`Could not load stories (${response.status})`);
     return response.json();
