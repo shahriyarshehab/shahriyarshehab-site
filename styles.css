@@ -247,12 +247,12 @@ a { color: inherit; text-decoration: none; }
 .story-card:hover { transform: translateY(-5px); border-color: #d3ddd2; box-shadow: 0 16px 34px rgb(36 48 39 / 9%); }
 .card-image { display: block; aspect-ratio: 1.52; background-color: #dce1d7; background-position: center; background-size: cover; transition: transform .4s ease; }
 .story-card:hover .card-image { transform: scale(1.025); }
-.card-content { min-width: 0; padding: 19px 19px 20px; }
+.card-content { min-width: 0; padding: 19px 19px 20px; display: flex; flex-direction: column; align-items: flex-start; }
 .story-meta { margin: 0; display: flex; align-items: center; gap: 8px; color: #879088; font-size: 10px; }
 .story-category { color: var(--green); font-family: "Noto Sans Bengali", sans-serif; font-weight: 600; }
 .meta-separator { color: #c9cfc5; }
-.card-title { min-height: 58px; margin: 12px 0 9px; overflow-wrap: anywhere; font-family: "Noto Sans Bengali", sans-serif; font-size: 17px; font-weight: 600; line-height: 1.7; letter-spacing: -.025em; }
-.card-excerpt { min-height: 52px; margin: 0; overflow: hidden; overflow-wrap: anywhere; color: #80877f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; line-height: 1.9; }
+.card-title { width: 100%; min-height: 58px; margin: 12px 0 9px; display: block; overflow-wrap: anywhere; font-family: "Noto Sans Bengali", sans-serif; font-size: 17px; font-weight: 600; line-height: 1.7; letter-spacing: -.025em; }
+.card-excerpt { width: 100%; min-height: 52px; margin: 0; overflow: hidden; overflow-wrap: anywhere; color: #80877f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; line-height: 1.9; }
 .card-read { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; color: var(--green-dark); font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; font-weight: 600; }
 .card-read span { font-family: "DM Sans", sans-serif; font-size: 14px; }
 .loading-note, .empty-state { padding: 35px 0; color: var(--muted); font-family: "Noto Sans Bengali", sans-serif; font-size: 14px; text-align: center; }
