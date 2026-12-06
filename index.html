@@ -3,94 +3,109 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f5f0">
-    <meta name="description" content="শাহরিয়ার শিহাবের ব্যক্তিগত ওয়েবসাইট।">
-    <title>শাহরিয়ার শিহাব — আমার ছোট্ট অনলাইন ঠিকানা</title>
+    <meta name="theme-color" content="#f8f7f3">
+    <meta name="description" content="শাহরিয়ার শিহাবের গল্প, ভ্রমণ আর প্রতিদিনের ছোট ছোট ভাবনা।">
+    <title>শাহরিয়ার শিহাব — গল্পের পথে</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      :root {
-        color-scheme: light;
-        font-family: "Noto Sans Bengali", system-ui, sans-serif;
-        color: #24231f;
-        background: #f7f5f0;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-      }
-
-      * { box-sizing: border-box; }
-
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 28px;
-      }
-
-      main {
-        width: min(100%, 760px);
-        padding: clamp(32px, 8vw, 76px);
-        border: 1px solid #e6e1d7;
-        border-radius: 24px;
-        background: #fffefa;
-        box-shadow: 0 24px 70px rgb(52 43 23 / 7%);
-      }
-
-      .eyebrow {
-        margin: 0 0 18px;
-        color: #78745f;
-        font-size: 0.9rem;
-        letter-spacing: 0.04em;
-      }
-
-      h1 {
-        max-width: 600px;
-        margin: 0;
-        font-size: clamp(2.4rem, 8vw, 4.7rem);
-        font-weight: 700;
-        line-height: 1.25;
-        letter-spacing: -0.04em;
-      }
-
-      .intro {
-        max-width: 540px;
-        margin: 24px 0 0;
-        color: #625f56;
-        font-size: clamp(1.05rem, 2.5vw, 1.25rem);
-        line-height: 1.9;
-      }
-
-      .rule {
-        width: 52px;
-        height: 3px;
-        margin: 34px 0 24px;
-        border: 0;
-        background: #8c7652;
-      }
-
-      footer {
-        color: #898579;
-        font-size: 0.9rem;
-      }
-
-      @media (max-width: 480px) {
-        body { padding: 16px; }
-        main { border-radius: 18px; }
-      }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
+    <script src="script.js" defer></script>
   </head>
   <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="শাহরিয়ার শিহাব — হোম">
+        <span class="brand-mark" aria-hidden="true">শি</span>
+        <span class="brand-name">শাহরিয়ার শিহাব<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="প্রধান নেভিগেশন">
+        <a class="nav-link is-current" href="#home">হোম</a>
+        <a class="nav-link" href="#stories">গল্পগুলো</a>
+        <a class="nav-link" href="#about">আমার কথা</a>
+      </nav>
+      <a class="header-cta" href="#about">
+        <span>আমার কথা</span><span aria-hidden="true">↘</span>
+      </a>
+    </header>
+
     <main>
-      <p class="eyebrow">আমার ছোট্ট অনলাইন ঠিকানা</p>
-      <h1>আসসালামু আলাইকুম,<br>আমি শাহরিয়ার শিহাব।</h1>
-      <p class="intro">
-        আমার ব্যক্তিগত ওয়েবসাইটে স্বাগতম। এখানে আমার পরিচয়, কাজ আর আগ্রহের
-        বিষয়গুলো ধীরে ধীরে যোগ হবে। আবার আসবেন!
-      </p>
-      <hr class="rule">
-      <footer>শুভেচ্ছা রইল · বাংলাদেশ</footer>
+      <section class="hero page-width" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> আমার ছোট্ট জগতে স্বাগতম</p>
+          <h1>জীবনটা সুন্দর,<br>গল্পগুলো <span>আরও সুন্দর।</span></h1>
+          <p class="hero-description">আমি শাহরিয়ার। ঘুরে বেড়াই, দেখি, শিখি — আর সেই পথের গল্পগুলোই লিখে রাখি এখানে।</p>
+          <a class="text-link" href="#stories">গল্পগুলো পড়ুন <span aria-hidden="true">↘</span></a>
+          <div class="hero-note">
+            <span class="note-avatar">শি</span>
+            <span>লিখছি নিজের মতো, <strong>বাংলাদেশ থেকে</strong></span>
+          </div>
+        </div>
+        <div class="hero-art" id="hero-art" aria-label="প্রকৃতির মাঝে ভ্রমণের ছবি">
+          <div class="hero-image-shade"></div>
+          <div class="hero-image-label"><span class="label-dot"></span> চলার পথে, ২০২৬</div>
+          <div class="hero-caption">
+            <span class="caption-kicker">নোটবুক থেকে</span>
+            <span class="caption-title" id="hero-title">ছোট ছোট মুহূর্ত, বড় বড় গল্প</span>
+          </div>
+          <span class="hero-decoration" aria-hidden="true">✳</span>
+        </div>
+      </section>
+
+      <section class="stories-section page-width" id="stories">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> আমার নোটবুক</p>
+            <h2>সাম্প্রতিক <span>গল্প</span></h2>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <input id="story-search" type="search" placeholder="গল্প খুঁজুন..." aria-label="গল্প খুঁজুন">
+          </label>
+        </div>
+        <div class="filter-row" id="category-filters" aria-label="বিষয় অনুযায়ী গল্প দেখুন"></div>
+        <div class="story-grid" id="story-grid" aria-live="polite">
+          <p class="loading-note">গল্পগুলো আসছে...</p>
+        </div>
+        <p class="empty-state" id="empty-state" hidden>এই খোঁজে কোনো গল্প পাওয়া যায়নি।</p>
+      </section>
+
+      <section class="about-section page-width" id="about">
+        <div class="about-mark" aria-hidden="true">শি<span>.</span></div>
+        <div class="about-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> একটু পরিচয়</p>
+          <h2>আমি শাহরিয়ার,<br>গল্প জমাই <span>পথে পথে।</span></h2>
+          <p>নতুন জায়গা, নতুন মানুষ আর প্রতিদিনের ছোট্ট আনন্দ — এসবের মাঝেই খুঁজে পাই আমার গল্প। এই জায়গাটা সেই গল্পগুলো আপনার সঙ্গে ভাগ করে নেওয়ার জন্য।</p>
+          <a class="text-link" href="https://github.com/shahriyarshehab" target="_blank" rel="noreferrer">গিটহাবে খুঁজুন <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="about-stamp" aria-hidden="true"><span>লিখি</span><span>ভালোবাসি</span><span>বেঁচে থাকি</span></div>
+      </section>
+
+      <section class="newsletter page-width" aria-label="শেষ কথা">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> আবার দেখা হবে</p>
+          <h2>পড়ার জন্য <span>ধন্যবাদ।</span></h2>
+        </div>
+        <a class="round-link" href="#home" aria-label="পাতার শুরুতে ফিরে যান">↑</a>
+      </section>
     </main>
+
+    <footer class="site-footer page-width">
+      <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">শি</span><span class="brand-name">শাহরিয়ার শিহাব<span class="brand-dot">.</span></span></a>
+      <span>নিজের মতো করে, ভালোবাসা দিয়ে বানানো।</span>
+      <span>© <span id="current-year"></span> শাহরিয়ার শিহাব</span>
+    </footer>
+
+    <dialog class="story-dialog" id="story-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="বন্ধ করুন">×</button>
+      <div class="dialog-cover" id="dialog-cover"></div>
+      <article class="dialog-content">
+        <p class="story-meta"><span id="dialog-category"></span><span class="meta-separator">·</span><time id="dialog-date"></time></p>
+        <h2 id="dialog-title"></h2>
+        <p class="dialog-excerpt" id="dialog-excerpt"></p>
+        <div class="article-body" id="dialog-body"></div>
+      </article>
+    </dialog>
   </body>
 </html>

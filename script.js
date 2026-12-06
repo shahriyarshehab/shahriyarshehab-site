@@ -1,0 +1,157 @@
+const postList = document.querySelector("#story-grid");
+const filterList = document.querySelector("#category-filters");
+const searchInput = document.querySelector("#story-search");
+const emptyState = document.querySelector("#empty-state");
+const articleDialog = document.querySelector("#story-dialog");
+const heroArt = document.querySelector("#hero-art");
+const fallbackImage = "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85";
+let stories = [];
+let selectedCategory = "সব গল্প";
+
+document.querySelector("#current-year").textContent = new Date().getFullYear().toLocaleString("bn-BD");
+
+function formatDate(value) {
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value || "";
+  return new Intl.DateTimeFormat("bn-BD", { year: "numeric", month: "long", day: "numeric" }).format(date);
+}
+
+function safeImage(value) {
+  if (typeof value !== "string") return fallbackImage;
+  try {
+    const url = new URL(value, window.location.origin);
+    return ["https:", "http:"].includes(url.protocol) ? url.href : fallbackImage;
+  } catch {
+    return fallbackImage;
+  }
+}
+
+function createStoryCard(story, index) {
+  const button = document.createElement("button");
+  button.className = "story-card";
+  button.type = "button";
+  button.setAttribute("aria-label", `গল্প পড়ুন: ${story.title}`);
+
+  const image = document.createElement("span");
+  image.className = "card-image";
+  image.style.backgroundImage = `url("${safeImage(story.cover)}")`;
+  image.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("span");
+  content.className = "card-content";
+
+  const meta = document.createElement("span");
+  meta.className = "story-meta";
+  const category = document.createElement("span");
+  category.className = "story-category";
+  category.textContent = story.category || "গল্প";
+  const separator = document.createElement("span");
+  separator.className = "meta-separator";
+  separator.textContent = "·";
+  const date = document.createElement("time");
+  date.dateTime = story.date || "";
+  date.textContent = formatDate(story.date);
+  meta.append(category, separator, date);
+
+  const title = document.createElement("span");
+  title.className = "card-title";
+  title.textContent = story.title || "শিরোনামহীন গল্প";
+
+  const excerpt = document.createElement("span");
+  excerpt.className = "card-excerpt";
+  excerpt.textContent = story.excerpt || "";
+
+  const read = document.createElement("span");
+  read.className = "card-read";
+  read.innerHTML = `পুরো গল্প <span aria-hidden="true">↗</span>`;
+  content.append(meta, title, excerpt, read);
+  button.append(image, content);
+  button.addEventListener("click", () => openStory(story));
+  button.style.setProperty("--card-order", index);
+  return button;
+}
+
+function renderFilters() {
+  const categories = ["সব গল্প", ...new Set(stories.map((story) => story.category).filter(Boolean))];
+  filterList.replaceChildren();
+
+  for (const category of categories) {
+    const button = document.createElement("button");
+    button.className = "filter-button";
+    button.type = "button";
+    button.textContent = category;
+    button.setAttribute("aria-pressed", String(selectedCategory === category));
+    button.addEventListener("click", () => {
+      selectedCategory = category;
+      renderFilters();
+      renderStories();
+    });
+    filterList.append(button);
+  }
+}
+
+function renderStories() {
+  const query = searchInput.value.trim().toLocaleLowerCase("bn");
+  const visible = stories.filter((story) => {
+    const matchesCategory = selectedCategory === "সব গল্প" || story.category === selectedCategory;
+    const haystack = `${story.title || ""} ${story.excerpt || ""} ${story.category || ""}`.toLocaleLowerCase("bn");
+    return matchesCategory && (!query || haystack.includes(query));
+  });
+
+  postList.replaceChildren(...visible.map(createStoryCard));
+  emptyState.hidden = visible.length > 0;
+}
+
+function renderMarkdown(markdown) {
+  const source = typeof markdown === "string" ? markdown : "";
+  if (!window.marked || !window.DOMPurify) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = source;
+    return paragraph;
+  }
+
+  const html = window.marked.parse(source, { breaks: true });
+  const safeHtml = window.DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+  const container = document.createElement("div");
+  container.innerHTML = safeHtml;
+  return container;
+}
+
+function openStory(story) {
+  const cover = document.querySelector("#dialog-cover");
+  cover.style.backgroundImage = `url("${safeImage(story.cover)}")`;
+  document.querySelector("#dialog-category").textContent = story.category || "গল্প";
+  const date = document.querySelector("#dialog-date");
+  date.dateTime = story.date || "";
+  date.textContent = formatDate(story.date);
+  document.querySelector("#dialog-title").textContent = story.title || "";
+  document.querySelector("#dialog-excerpt").textContent = story.excerpt || "";
+  document.querySelector("#dialog-body").replaceChildren(renderMarkdown(story.body));
+  articleDialog.showModal();
+}
+
+document.querySelector("#dialog-close").addEventListener("click", () => articleDialog.close());
+articleDialog.addEventListener("click", (event) => {
+  if (event.target === articleDialog) articleDialog.close();
+});
+searchInput.addEventListener("input", renderStories);
+
+fetch("content/posts.json")
+  .then((response) => {
+    if (!response.ok) throw new Error(`Could not load stories (${response.status})`);
+    return response.json();
+  })
+  .then((data) => {
+    stories = Array.isArray(data.posts) ? data.posts.filter((story) => story.published !== false) : [];
+    stories.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (stories.length > 0) {
+      heroArt.style.backgroundImage = `url("${safeImage(stories[0].cover)}")`;
+      document.querySelector("#hero-title").textContent = stories[0].title || "ছোট ছোট মুহূর্ত, বড় বড় গল্প";
+    }
+    renderFilters();
+    renderStories();
+  })
+  .catch((error) => {
+    console.error(error);
+    postList.innerHTML = '<p class="loading-note">গল্পগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
+  });
