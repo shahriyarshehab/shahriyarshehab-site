@@ -128,6 +128,7 @@ function githubHeaders(env) {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
     "X-GitHub-Api-Version": githubApiVersion,
     "Content-Type": "application/json",
+    "User-Agent": "shahriyarshehab-vlog-admin",
   };
 }
 
@@ -135,8 +136,8 @@ async function fetchPosts(env) {
   const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/content/posts.json?ref=${encodeURIComponent(env.GITHUB_BRANCH)}`;
   const response = await fetch(url, { headers: githubHeaders(env) });
   if (!response.ok) {
-    if (response.status === 404) throw Object.assign(new Error("পোস্ট ফাইলটি GitHub-এ পাওয়া যায়নি।"), { status: 502 });
-    throw Object.assign(new Error("GitHub থেকে গল্পগুলো পড়া যায়নি।"), { status: 502 });
+    if (response.status === 404) throw Object.assign(new Error(`পোস্ট ফাইলটি GitHub-এ পাওয়া যায়নি। (GitHub HTTP ${response.status})`), { status: 502 });
+    throw Object.assign(new Error(`GitHub থেকে গল্পগুলো পড়া যায়নি। (GitHub HTTP ${response.status})`), { status: 502 });
   }
   const file = await response.json();
   let data;
