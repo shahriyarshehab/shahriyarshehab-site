@@ -10,6 +10,32 @@ let selectedCategory = "সব গল্প";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear().toLocaleString("bn-BD");
 
+const revealObserver = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ? new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.target.isConnected) {
+        observer.unobserve(entry.target);
+      } else if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" })
+  : null;
+
+function revealOnScroll(elements) {
+  const pending = [...elements];
+  pending.forEach((element) => element.classList.add("reveal-on-scroll"));
+  if (!revealObserver) {
+    pending.forEach((element) => element.classList.add("is-visible"));
+    return;
+  }
+
+  pending.forEach((element) => revealObserver.observe(element));
+}
+
+revealOnScroll(document.querySelectorAll(".stories-section .section-heading, .filter-row, .about-section, .newsletter, .site-footer"));
+
 function formatDate(value) {
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value || "";
@@ -28,7 +54,8 @@ function safeImage(value) {
 
 function createStoryCard(story, index) {
   const column = document.createElement("div");
-  column.className = "col-12 col-md-6 col-lg-4 d-flex";
+  column.className = "col-12 col-md-6 col-lg-4 d-flex reveal-on-scroll";
+  column.style.setProperty("--reveal-delay", `${Math.min(index, 5) * 70}ms`);
   const button = document.createElement("button");
   button.className = "story-card w-100";
   button.type = "button";
@@ -101,7 +128,9 @@ function renderStories() {
     return matchesCategory && (!query || haystack.includes(query));
   });
 
+  postList.querySelectorAll(".reveal-on-scroll").forEach((element) => revealObserver?.unobserve(element));
   postList.replaceChildren(...visible.map(createStoryCard));
+  revealOnScroll(postList.querySelectorAll(".reveal-on-scroll"));
   emptyState.hidden = visible.length > 0;
 }
 
