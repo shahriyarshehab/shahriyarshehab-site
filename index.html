@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/app.css?v=20261206-theme">
+    <link rel="stylesheet" href="/assets/css/app.css?v=20261206-professional">
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
     <script src="script.js?v=20261206-theme" defer></script>
@@ -86,9 +86,10 @@
 
       <section class="stories-section site-shell" id="stories">
         <div class="section-heading flex items-end justify-between gap-8">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-dot"></span> আমার ব্লগ</p>
-            <h2>সাম্প্রতিক <span>লেখা</span><sup>✳</sup></h2>
+          <div class="section-heading-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> ব্লগ আর্কাইভ</p>
+            <h2>লেখা ও <span>অভিজ্ঞতা</span></h2>
+            <p class="section-description">ভ্রমণ, কাজ এবং প্রতিদিনের জীবন থেকে লেখা ব্লগ পোস্টের সংগ্রহ।</p>
           </div>
           <label class="search-box flex items-center gap-3 rounded-full">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
@@ -110,11 +111,10 @@
             <img src="/assets/shahriyar-portrait.jpg" alt="শাহরিয়ার শিহাব">
           </div>
           <div class="about-photo-caption">SHAHRIYAR SHEHAB <span>·</span> BANGLADESH</div>
-          <span class="about-spark" aria-hidden="true">✳</span>
         </div>
         <div class="about-copy relative z-10">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> একটু পরিচয়</p>
-          <h2>আমি শাহরিয়ার,<br>অভিজ্ঞতার কথা <span>লিখে রাখি।</span></h2>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> পেশাগত প্রোফাইল</p>
+          <h2>শিক্ষা, অভিজ্ঞতা ও <span>দক্ষতার পরিচিতি</span></h2>
           <p class="about-bio">ব্যবসায় শিক্ষায় স্নাতক (B.B.S.)। ই-জোন HRM-এ ভূমি-তথ্য ডিজিটাইজেশন প্রকল্পে ডেটা এন্ট্রি ও তথ্য যাচাইয়ের কাজ করেছি; ২০২২ সালের বাংলাদেশ পরিসংখ্যান ব্যুরোর (BBS) জনশুমারিতেও এনুমারেটর ছিলাম। কাজের অভিজ্ঞতা, শেখা, ভ্রমণ আর দৈনন্দিন জীবন—সবই এই ব্লগে লিখি।</p>
           <div class="about-highlights" aria-label="শিক্ষা, অভিজ্ঞতা ও দক্ষতা">
             <div class="about-highlight"><span>শিক্ষা</span><strong>B.B.S. · কুষ্টিয়া সরকারি কলেজ</strong></div>
@@ -124,22 +124,44 @@
           </div>
           <a class="about-link inline-flex items-center gap-3 font-semibold" href="https://github.com/shahriyarshehab" target="_blank" rel="noreferrer">গিটহাবে খুঁজুন <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="about-stamp" aria-hidden="true"><span>লিখি</span><span>ভালোবাসি</span><span>বেঁচে থাকি</span></div>
       </section>
 
-      <section class="closing site-shell flex items-center justify-between">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-dot"></span> আবার দেখা হবে</p>
-          <h2>পড়ার জন্য <span>ধন্যবাদ।</span></h2>
+      <section class="closing site-shell">
+        <div class="closing-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> ব্লগ পোস্ট</p>
+          <h2>আগ্রহের বিষয়টি <span>বেছে পড়ুন।</span></h2>
+          <p class="closing-description">বিষয় অনুযায়ী পোস্ট খুঁজে দেখুন অথবা সাম্প্রতিক লেখাগুলো পড়ুন।</p>
         </div>
-        <a class="round-link grid place-items-center rounded-full" href="#home" aria-label="পাতার শুরুতে ফিরে যান">↑</a>
+        <a class="closing-button inline-flex items-center gap-3 rounded-full font-semibold" href="#stories">
+          <span>সাম্প্রতিক পোস্ট দেখুন</span><span aria-hidden="true">↗</span>
+        </a>
       </section>
     </main>
 
-    <footer class="site-footer site-shell flex items-center justify-between">
-      <a class="brand footer-brand flex items-center gap-3" href="#home"><span class="brand-mark grid place-items-center" aria-hidden="true">শি</span><span class="brand-name font-bold">শাহরিয়ার শিহাব<span class="brand-dot">.</span></span></a>
-      <span class="footer-note">ব্যক্তিগত ব্লগ · পেশাগত পরিচিতি</span>
-      <span>© <span id="current-year"></span> শাহরিয়ার শিহাব</span>
+    <footer class="site-footer site-shell">
+      <div class="footer-main">
+        <div class="footer-profile">
+          <a class="brand footer-brand flex items-center gap-3" href="#home">
+            <span class="brand-mark grid place-items-center" aria-hidden="true">শি</span>
+            <span class="brand-name font-bold">শাহরিয়ার শিহাব<span class="brand-dot">.</span></span>
+          </a>
+          <p class="footer-description">ভ্রমণ, কাজ ও দৈনন্দিন জীবনের অভিজ্ঞতা নিয়ে ব্যক্তিগত ব্লগ।</p>
+        </div>
+        <nav class="footer-links" aria-label="ফুটার নেভিগেশন">
+          <span class="footer-label">দ্রুত লিংক</span>
+          <a href="#stories">ব্লগ পোস্ট</a>
+          <a href="#about">পেশাগত পরিচিতি</a>
+        </nav>
+        <div class="footer-links">
+          <span class="footer-label">অনলাইন প্রোফাইল</span>
+          <a href="https://github.com/shahriyarshehab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="#home">পাতার শুরুতে যান <span aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="current-year"></span> শাহরিয়ার শিহাব</span>
+        <span>ব্যক্তিগত ব্লগ · পেশাগত পরিচিতি</span>
+      </div>
     </footer>
 
     <dialog class="story-dialog" id="story-dialog" aria-labelledby="dialog-title">
