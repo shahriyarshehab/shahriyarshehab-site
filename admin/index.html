@@ -43,15 +43,15 @@
       </header>
       <div class="editor-layout">
         <aside class="story-sidebar">
-          <div class="sidebar-heading"><div><p class="eyebrow">আপনার নোটবুক</p><h2>গল্পগুলো</h2></div><button class="add-button" id="new-story" type="button" aria-label="নতুন গল্প লিখুন">+</button></div>
+          <div class="sidebar-heading"><div><p class="eyebrow">আপনার ব্লগ</p><h2>ব্লগ পোস্ট</h2></div><button class="add-button" id="new-story" type="button" aria-label="নতুন পোস্ট লিখুন">+</button></div>
           <div class="story-list" id="story-list"></div>
-          <p class="sidebar-note">সংরক্ষণ করলে গল্পটি GitHub-এ প্রকাশের জন্য জমা হবে।</p>
+          <p class="sidebar-note">সংরক্ষণ করলে পোস্টটি GitHub-এ প্রকাশের জন্য জমা হবে।</p>
         </aside>
         <section class="writing-panel">
-          <div class="panel-topline"><span class="eyebrow" id="editor-mode">নতুন গল্প</span><span class="save-state" id="save-state" role="status"></span></div>
+          <div class="panel-topline"><span class="eyebrow" id="editor-mode">নতুন পোস্ট</span><span class="save-state" id="save-state" role="status"></span></div>
           <form id="story-form">
             <label for="story-title">শিরোনাম</label>
-            <input id="story-title" name="title" class="title-input" maxlength="160" placeholder="গল্পের শিরোনাম লিখুন..." required>
+            <input id="story-title" name="title" class="title-input" maxlength="160" placeholder="পোস্টের শিরোনাম লিখুন..." required>
             <div class="field-row">
               <div><label for="story-date">তারিখ</label><input id="story-date" name="date" type="date" required></div>
               <div><label for="story-category">বিভাগ</label><input id="story-category" name="category" maxlength="50" placeholder="যেমন: ভ্রমণ" required></div>
@@ -69,9 +69,9 @@
             <label for="story-cover">অথবা ছবির URL দিন</label>
             <input id="story-cover" name="cover" type="text" inputmode="url" maxlength="2048" placeholder="https://... অথবা /assets/...">
             <label for="story-excerpt">ছোট্ট পরিচিতি</label>
-            <textarea id="story-excerpt" name="excerpt" rows="2" maxlength="500" placeholder="গল্পটির এক-দুই লাইনের পরিচিতি..." required></textarea>
-            <div class="body-heading"><label for="story-body">গল্প <span>Markdown সমর্থিত</span></label><button class="preview-toggle" id="preview-toggle" type="button">প্রিভিউ</button></div>
-            <textarea id="story-body" name="body" class="body-input" rows="13" placeholder="আপনার গল্প লিখুন..." required></textarea>
+            <textarea id="story-excerpt" name="excerpt" rows="2" maxlength="500" placeholder="পোস্টটির সংক্ষিপ্ত পরিচিতি..." required></textarea>
+            <div class="body-heading"><label for="story-body">পোস্টের লেখা <span>Markdown সমর্থিত</span></label><button class="preview-toggle" id="preview-toggle" type="button">প্রিভিউ</button></div>
+            <textarea id="story-body" name="body" class="body-input" rows="13" placeholder="আপনার ব্লগ পোস্ট লিখুন..." required></textarea>
             <article class="markdown-preview" id="markdown-preview" hidden></article>
             <div class="form-footer">
               <label class="publish-toggle"><input id="story-published" type="checkbox" checked><span class="toggle-ui"></span><span>সাইটে প্রকাশিত</span></label>

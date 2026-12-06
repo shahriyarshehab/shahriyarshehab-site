@@ -114,10 +114,10 @@ function renderPostList() {
     button.type = "button";
     const title = document.createElement("span");
     title.className = "story-list-title";
-    title.textContent = post.title || "শিরোনামহীন গল্প";
+    title.textContent = post.title || "শিরোনামহীন পোস্ট";
     const meta = document.createElement("span");
     meta.className = "story-list-meta";
-    meta.textContent = `${post.category || "গল্প"} · ${post.published === false ? "খসড়া" : "প্রকাশিত"}`;
+    meta.textContent = `${post.category || "পোস্ট"} · ${post.published === false ? "খসড়া" : "প্রকাশিত"}`;
     button.append(title, meta);
     button.addEventListener("click", () => selectPost(index));
     storyList.append(button);
@@ -139,7 +139,7 @@ function selectPost(index) {
   excerptInput.value = post.excerpt || "";
   bodyInput.value = post.body || "";
   publishedInput.checked = post.published !== false;
-  document.querySelector("#editor-mode").textContent = "গল্প সম্পাদনা";
+  document.querySelector("#editor-mode").textContent = "পোস্ট সম্পাদনা";
   document.querySelector("#delete-story").hidden = false;
   bodyInput.hidden = false;
   preview.hidden = true;
@@ -156,7 +156,7 @@ function startNewPost() {
   showPhotoPreview("");
   dateInput.value = new Date().toISOString().slice(0, 10);
   publishedInput.checked = true;
-  document.querySelector("#editor-mode").textContent = "নতুন গল্প";
+  document.querySelector("#editor-mode").textContent = "নতুন পোস্ট";
   document.querySelector("#delete-story").hidden = true;
   bodyInput.hidden = false;
   preview.hidden = true;
@@ -166,7 +166,7 @@ function startNewPost() {
 }
 
 function renderMarkdown() {
-  preview.textContent = bodyInput.value || "আপনার গল্পের প্রিভিউ এখানে দেখা যাবে।";
+  preview.textContent = bodyInput.value || "আপনার লেখার প্রিভিউ এখানে দেখা যাবে।";
 }
 
 async function openEditor() {
@@ -321,7 +321,7 @@ storyForm.addEventListener("submit", async (event) => {
     activeIndex = activeIndex === -1 ? 0 : activeIndex;
     renderPostList();
     document.querySelector("#save-state").textContent = "সংরক্ষিত";
-    showNotice(editorMessage, "গল্পটি GitHub-এ সংরক্ষিত হয়েছে। সাইট আপডেট হতে কিছুক্ষণ লাগতে পারে।", false);
+    showNotice(editorMessage, "পোস্টটি GitHub-এ সংরক্ষিত হয়েছে। সাইট আপডেট হতে কিছুক্ষণ লাগতে পারে।", false);
   } catch (error) {
     document.querySelector("#save-state").textContent = "";
     showNotice(editorMessage, error.message);
@@ -331,7 +331,7 @@ storyForm.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#delete-story").addEventListener("click", async () => {
-  if (activeIndex < 0 || !window.confirm("এই গল্পটি মুছে ফেলতে চান?")) return;
+  if (activeIndex < 0 || !window.confirm("এই পোস্টটি মুছে ফেলতে চান?")) return;
   const button = document.querySelector("#delete-story");
   button.disabled = true;
   try {
@@ -345,7 +345,7 @@ document.querySelector("#delete-story").addEventListener("click", async () => {
     contentSha = result.sha;
     if (posts.length) selectPost(Math.min(activeIndex, posts.length - 1));
     else startNewPost();
-    showNotice(editorMessage, "গল্পটি মুছে ফেলা হয়েছে।", false);
+    showNotice(editorMessage, "পোস্টটি মুছে ফেলা হয়েছে।", false);
   } catch (error) {
     showNotice(editorMessage, error.message);
   } finally {

@@ -124,11 +124,11 @@ async function readBoundedBody(request, maximumBytes, message) {
 }
 
 function validatePosts(value) {
-  if (!Array.isArray(value) || value.length > 100) throw new Error("গল্পের তালিকায় সর্বোচ্চ ১০০টি লেখা রাখা যাবে।");
+  if (!Array.isArray(value) || value.length > 100) throw new Error("পোস্টের তালিকায় সর্বোচ্চ ১০০টি লেখা রাখা যাবে।");
   return value.map((post) => {
-    if (!post || typeof post !== "object" || Array.isArray(post)) throw new Error("গল্পের তথ্য সঠিক নয়।");
+    if (!post || typeof post !== "object" || Array.isArray(post)) throw new Error("পোস্টের তথ্য সঠিক নয়।");
     const fields = ["title", "date", "category", "cover", "excerpt", "body"];
-    if (fields.some((field) => typeof post[field] !== "string")) throw new Error("গল্পের কিছু তথ্য অনুপস্থিত।");
+    if (fields.some((field) => typeof post[field] !== "string")) throw new Error("পোস্টের কিছু তথ্য অনুপস্থিত।");
     const title = post.title.trim();
     const category = post.category.trim();
     const date = post.date;
@@ -146,7 +146,7 @@ function validatePosts(value) {
       throw new Error("প্রচ্ছদ ছবির URL অবশ্যই HTTPS হতে হবে।");
     }
     if (excerpt.length > 500 || !excerpt) throw new Error("সংক্ষিপ্ত পরিচিতি ১–৫০০ অক্ষরের মধ্যে হতে হবে।");
-    if (body.length > 100000 || !body) throw new Error("গল্পটি ১–১০০,০০০ অক্ষরের মধ্যে হতে হবে।");
+    if (body.length > 100000 || !body) throw new Error("পোস্টের লেখা ১–১০০,০০০ অক্ষরের মধ্যে হতে হবে।");
     if (typeof post.published !== "boolean") throw new Error("প্রকাশনার অবস্থা সঠিক নয়।");
     return { title, date, category, cover, excerpt, published: post.published, body };
   });
@@ -167,32 +167,32 @@ async function fetchPosts(env) {
   const response = await fetch(url, { headers: githubHeaders(env) });
   if (!response.ok) {
     if (response.status === 404) throw Object.assign(new Error(`পোস্ট ফাইলটি GitHub-এ পাওয়া যায়নি। (GitHub HTTP ${response.status})`), { status: 502 });
-    throw Object.assign(new Error(`GitHub থেকে গল্পগুলো পড়া যায়নি। (GitHub HTTP ${response.status})`), { status: 502 });
+    throw Object.assign(new Error(`GitHub থেকে পোস্টগুলো পড়া যায়নি। (GitHub HTTP ${response.status})`), { status: 502 });
   }
   const file = await response.json();
   let data;
   try {
     data = JSON.parse(decodeGitHubFile(file.content));
   } catch {
-    throw Object.assign(new Error("GitHub-এর গল্প ফাইলটি সঠিক JSON নয়।"), { status: 502 });
+    throw Object.assign(new Error("GitHub-এর পোস্ট ফাইলটি সঠিক JSON নয়।"), { status: 502 });
   }
-  if (!Array.isArray(data.posts)) throw Object.assign(new Error("GitHub-এর গল্প ফাইলে পোস্টের তালিকা নেই।"), { status: 502 });
+  if (!Array.isArray(data.posts)) throw Object.assign(new Error("GitHub-এর পোস্ট ফাইলে পোস্টের তালিকা নেই।"), { status: 502 });
   return { posts: data.posts, sha: file.sha };
 }
 
 async function savePosts(request, env) {
   const rawBody = await request.text();
-  if (encoder.encode(rawBody).length > 750000) throw Object.assign(new Error("গল্পের ফাইলটি অনেক বড়।"), { status: 413 });
+  if (encoder.encode(rawBody).length > 750000) throw Object.assign(new Error("পোস্টের ফাইলটি অনেক বড়।"), { status: 413 });
   let body;
   try {
     body = JSON.parse(rawBody);
   } catch {
-    throw Object.assign(new Error("গল্পের তথ্য সঠিক JSON নয়।"), { status: 400 });
+    throw Object.assign(new Error("পোস্টের তথ্য সঠিক JSON নয়।"), { status: 400 });
   }
   if (typeof body.sha !== "string" || !/^[a-f0-9]{40}$/i.test(body.sha)) throw Object.assign(new Error("লেখার সংস্করণটি সঠিক নয়। আবার লোড করে চেষ্টা করুন।"), { status: 400 });
   const posts = validatePosts(body.posts);
   const content = `${JSON.stringify({ posts }, null, 2)}\n`;
-  if (encoder.encode(content).length > 700000) throw Object.assign(new Error("সব গল্প মিলিয়ে ফাইলের আকার ৭০০ KB-এর বেশি হতে পারবে না।"), { status: 413 });
+  if (encoder.encode(content).length > 700000) throw Object.assign(new Error("সব পোস্ট মিলিয়ে ফাইলের আকার ৭০০ KB-এর বেশি হতে পারবে না।"), { status: 413 });
 
   const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/content/posts.json`;
   const response = await fetch(url, {
@@ -206,9 +206,9 @@ async function savePosts(request, env) {
     }),
   });
   if (response.status === 409 || response.status === 422) {
-    throw Object.assign(new Error("এই লেখাটি অন্য কোথাও বদলেছে। গল্পগুলো আবার লোড করে পরিবর্তনটি পুনরায় করুন।"), { status: 409 });
+    throw Object.assign(new Error("এই লেখাটি অন্য কোথাও বদলেছে। পোস্টগুলো আবার লোড করে পরিবর্তনটি পুনরায় করুন।"), { status: 409 });
   }
-  if (!response.ok) throw Object.assign(new Error("GitHub-এ গল্প সংরক্ষণ করা যায়নি। অ্যাডমিন টোকেনের Contents write access যাচাই করুন।"), { status: 502 });
+  if (!response.ok) throw Object.assign(new Error("GitHub-এ পোস্ট সংরক্ষণ করা যায়নি। অ্যাডমিন টোকেনের Contents write access যাচাই করুন।"), { status: 502 });
   const result = await response.json();
   if (typeof result.content?.sha !== "string") throw Object.assign(new Error("GitHub সংরক্ষণের নিশ্চিত উত্তর দেয়নি।"), { status: 502 });
   return { sha: result.content.sha };
@@ -325,7 +325,7 @@ export default {
     if (url.pathname === "/api/content" && request.method === "PUT") {
       if (!(await authorized(request, env))) return jsonResponse(request, { error: "সেশন শেষ হয়েছে। আবার সাইন ইন করুন।" }, 401, env);
       const contentLength = Number(request.headers.get("Content-Length") || 0);
-      if (contentLength > 750000) return jsonResponse(request, { error: "গল্পের ফাইলটি অনেক বড়।" }, 413, env);
+      if (contentLength > 750000) return jsonResponse(request, { error: "পোস্টের ফাইলটি অনেক বড়।" }, 413, env);
       let result;
       try {
         result = await savePosts(request, env);

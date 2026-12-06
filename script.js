@@ -6,7 +6,7 @@ const articleDialog = document.querySelector("#story-dialog");
 const heroArt = document.querySelector("#hero-art");
 const fallbackImage = "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85";
 let stories = [];
-let selectedCategory = "সব গল্প";
+let selectedCategory = "সব লেখা";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear().toLocaleString("bn-BD");
 
@@ -59,7 +59,7 @@ function createStoryCard(story, index) {
   const button = document.createElement("button");
   button.className = "story-card w-100";
   button.type = "button";
-  button.setAttribute("aria-label", `গল্প পড়ুন: ${story.title}`);
+  button.setAttribute("aria-label", `পোস্ট পড়ুন: ${story.title}`);
 
   const image = document.createElement("span");
   image.className = "card-image";
@@ -73,7 +73,7 @@ function createStoryCard(story, index) {
   meta.className = "story-meta";
   const category = document.createElement("span");
   category.className = "story-category";
-  category.textContent = story.category || "গল্প";
+  category.textContent = story.category || "পোস্ট";
   const separator = document.createElement("span");
   separator.className = "meta-separator";
   separator.textContent = "·";
@@ -84,7 +84,7 @@ function createStoryCard(story, index) {
 
   const title = document.createElement("span");
   title.className = "card-title";
-  title.textContent = story.title || "শিরোনামহীন গল্প";
+  title.textContent = story.title || "শিরোনামহীন পোস্ট";
 
   const excerpt = document.createElement("span");
   excerpt.className = "card-excerpt";
@@ -92,7 +92,7 @@ function createStoryCard(story, index) {
 
   const read = document.createElement("span");
   read.className = "card-read";
-  read.innerHTML = `পুরো গল্প <span aria-hidden="true">↗</span>`;
+  read.innerHTML = `পুরো পোস্ট <span aria-hidden="true">↗</span>`;
   content.append(meta, title, excerpt, read);
   button.append(image, content);
   column.append(button);
@@ -102,7 +102,7 @@ function createStoryCard(story, index) {
 }
 
 function renderFilters() {
-  const categories = ["সব গল্প", ...new Set(stories.map((story) => story.category).filter(Boolean))];
+  const categories = ["সব লেখা", ...new Set(stories.map((story) => story.category).filter(Boolean))];
   filterList.replaceChildren();
 
   for (const category of categories) {
@@ -123,7 +123,7 @@ function renderFilters() {
 function renderStories() {
   const query = searchInput.value.trim().toLocaleLowerCase("bn");
   const visible = stories.filter((story) => {
-    const matchesCategory = selectedCategory === "সব গল্প" || story.category === selectedCategory;
+    const matchesCategory = selectedCategory === "সব লেখা" || story.category === selectedCategory;
     const haystack = `${story.title || ""} ${story.excerpt || ""} ${story.category || ""}`.toLocaleLowerCase("bn");
     return matchesCategory && (!query || haystack.includes(query));
   });
@@ -152,7 +152,7 @@ function renderMarkdown(markdown) {
 function openStory(story) {
   const cover = document.querySelector("#dialog-cover");
   cover.style.backgroundImage = `url("${safeImage(story.cover)}")`;
-  document.querySelector("#dialog-category").textContent = story.category || "গল্প";
+  document.querySelector("#dialog-category").textContent = story.category || "পোস্ট";
   const date = document.querySelector("#dialog-date");
   date.dateTime = story.date || "";
   date.textContent = formatDate(story.date);
@@ -178,12 +178,12 @@ fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
     stories.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     if (stories.length > 0) {
       heroArt.style.backgroundImage = `url("${safeImage(stories[0].cover)}")`;
-      document.querySelector("#hero-title").textContent = stories[0].title || "ছোট ছোট মুহূর্ত, বড় বড় গল্প";
+      document.querySelector("#hero-title").textContent = stories[0].title || "ছোট ছোট মুহূর্ত, নতুন নতুন লেখা";
     }
     renderFilters();
     renderStories();
   })
   .catch((error) => {
     console.error(error);
-    postList.innerHTML = '<p class="loading-note col-12">গল্পগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
+    postList.innerHTML = '<p class="loading-note col-12">লেখাগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
   });
