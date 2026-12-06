@@ -241,7 +241,7 @@ photoInput.addEventListener("change", () => {
   }
   coverInput.value = "";
   uploadPhotoButton.disabled = false;
-  photoStatus.textContent = "প্রিভিউ · আপলোড করতে বোতাম চাপুন";
+  photoStatus.textContent = "প্রিভিউ · আপলোড করুন অথবা পোস্ট সংরক্ষণ করুন";
   showPhotoPreview(file, true);
 });
 
@@ -252,13 +252,14 @@ coverInput.addEventListener("input", () => {
   showPhotoPreview(coverInput.value.trim());
 });
 
-uploadPhotoButton.addEventListener("click", async () => {
+async function uploadSelectedPhoto() {
   const file = photoInput.files?.[0];
   if (!file) {
-    showNotice(editorMessage, "আগে একটি ছবি বেছে নিন।");
-    return;
+    throw new Error("আগে একটি ছবি বেছে নিন।");
   }
+  if (file.size > maximumPhotoBytes) throw new Error("ছবির আকার ৫ MB-এর কম হতে হবে।");
   uploadPhotoButton.disabled = true;
+  photoInput.disabled = true;
   photoStatus.textContent = "ছবি আপলোড হচ্ছে...";
   try {
     const data = await readFileAsDataUrl(file);
@@ -271,14 +272,23 @@ uploadPhotoButton.addEventListener("click", async () => {
     }
     coverInput.value = result.path;
     photoInput.value = "";
-    photoStatus.textContent = "ছবি আপলোড হয়েছে · পোস্ট সংরক্ষণ করুন";
+    photoStatus.textContent = "ছবি GitHub-এ সংরক্ষিত";
     showPhotoPreview(result.path);
-    showNotice(editorMessage, "ছবিটি GitHub-এ আপলোড হয়েছে। পোস্ট সংরক্ষণ করলে এটি সাইটে দেখা যাবে।", false);
   } catch (error) {
     photoStatus.textContent = "আপলোড হয়নি · আবার চেষ্টা করুন";
-    showNotice(editorMessage, error.message);
+    throw error;
   } finally {
+    photoInput.disabled = false;
     uploadPhotoButton.disabled = !photoInput.files?.length;
+  }
+}
+
+uploadPhotoButton.addEventListener("click", async () => {
+  try {
+    await uploadSelectedPhoto();
+    showNotice(editorMessage, "ছবিটি GitHub-এ সংরক্ষিত হয়েছে। এখন পোস্টটি সংরক্ষণ করুন।", false);
+  } catch (error) {
+    showNotice(editorMessage, error.message);
   }
 });
 
@@ -306,6 +316,7 @@ storyForm.addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   document.querySelector("#save-state").textContent = "সংরক্ষণ হচ্ছে...";
   try {
+    if (photoInput.files?.length) await uploadSelectedPhoto();
     const post = formPost();
     const nextPosts = [...posts];
     if (activeIndex === -1) nextPosts.unshift(post);

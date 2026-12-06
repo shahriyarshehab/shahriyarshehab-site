@@ -271,7 +271,8 @@ async function uploadImage(request, env) {
     }),
   });
   if (!response.ok) {
-    throw Object.assign(new Error("ছবিটি GitHub-এ সংরক্ষণ করা যায়নি। GitHub token-এর Contents write access যাচাই করুন।"), { status: 502 });
+    console.error(JSON.stringify({ event: "cover_photo_upload_rejected", status: response.status }));
+    throw Object.assign(new Error(`ছবিটি GitHub-এ সংরক্ষণ করা যায়নি (HTTP ${response.status})। GitHub token-এর Contents write access যাচাই করুন।`), { status: 502 });
   }
   const result = await response.json();
   if (result.content?.path !== path) {
