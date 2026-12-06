@@ -14,6 +14,7 @@ const bodyInput = document.querySelector("#story-body");
 const publishedInput = document.querySelector("#story-published");
 const preview = document.querySelector("#markdown-preview");
 const previewToggle = document.querySelector("#preview-toggle");
+const sessionStorageKey = "shahriyar-vlog-admin-session";
 let sessionToken = "";
 let posts = [];
 let contentSha = "";
@@ -46,8 +47,22 @@ async function apiRequest(path, options = {}) {
   } catch {
     throw new Error(`Admin service returned an invalid response (${response.status}).`);
   }
-  if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+  if (!response.ok) {
+    if (response.status === 401) clearSession();
+    const error = new Error(result.error || `Request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
   return result;
+}
+
+function clearSession() {
+  sessionToken = "";
+  try {
+    window.sessionStorage.removeItem(sessionStorageKey);
+  } catch {
+    showNotice(loginMessage, "ব্রাউজার সেশন মুছতে পারেনি। নিরাপত্তার জন্য এই ট্যাব বন্ধ করে দিন।");
+  }
 }
 
 function renderPostList() {
@@ -146,9 +161,14 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
     });
     if (typeof response.token !== "string" || !response.token) throw new Error("Sign-in response was incomplete.");
     sessionToken = response.token;
+    try {
+      window.sessionStorage.setItem(sessionStorageKey, sessionToken);
+    } catch {
+      throw new Error("এই ব্রাউজারে সেশন সংরক্ষণ করা যায়নি। ব্রাউজারের storage অনুমতি চালু করে আবার সাইন ইন করুন।");
+    }
     await openEditor();
   } catch (error) {
-    sessionToken = "";
+    clearSession();
     showNotice(loginMessage, error.message);
   } finally {
     button.disabled = false;
@@ -159,7 +179,7 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
 document.querySelector("#new-story").addEventListener("click", startNewPost);
 
 document.querySelector("#logout-button").addEventListener("click", () => {
-  sessionToken = "";
+  clearSession();
   posts = [];
   contentSha = "";
   editorScreen.hidden = true;
@@ -231,4 +251,19 @@ previewToggle.addEventListener("click", () => {
 
 if (!apiUrl) {
   showNotice(loginMessage, "অ্যাডমিন সার্ভার এখনো কনফিগার করা হয়নি। Cloudflare Worker চালু হলে এই ফর্মে সাইন ইন করা যাবে।");
+} else {
+  try {
+    const savedSession = window.sessionStorage.getItem(sessionStorageKey);
+    if (savedSession) {
+      sessionToken = savedSession;
+      openEditor().catch((error) => {
+        sessionToken = "";
+        showNotice(loginMessage, error.status === 401
+          ? "আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।"
+          : `আগের সেশন পুনরুদ্ধার করা যায়নি: ${error.message}`);
+      });
+    }
+  } catch {
+    showNotice(loginMessage, "এই ব্রাউজারে সেশন পুনরুদ্ধার করা যাচ্ছে না। Storage অনুমতি চালু করে আবার চেষ্টা করুন।");
+  }
 }
