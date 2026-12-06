@@ -1,15 +1,6 @@
 {
   "posts": [
     {
-      "title": "আমার সোনার বাংলা",
-      "date": "2026-12-06",
-      "category": "টেস্ট",
-      "cover": "https://imagez.tmz.com/image/a8/4by3/2026/12/05/a8d30430622449c09157093d45da006f_md.jpg",
-      "excerpt": "এটা একটা টেস্ট",
-      "published": true,
-      "body": "কিছু লেখার নেই"
-    },
-    {
       "title": "পাহাড়ের সকালে একটু নিজের কাছে ফেরা",
       "date": "2026-12-06",
       "category": "ভ্রমণ",
