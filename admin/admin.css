@@ -56,9 +56,17 @@ input:focus, textarea:focus { border-color: #749481; box-shadow: 0 0 0 3px rgb(8
 .add-button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #d7e1d7; border-radius: 50%; background: white; color: var(--green-dark); font-size: 21px; }
 .add-button:hover { background: #edf2ec; }
 .story-list { margin-top: 22px; display: grid; gap: 7px; }
-.story-list-item { width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; text-align: left; }
+.story-list-item { width: 100%; min-width: 0; padding: 5px; display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; }
 .story-list-item:hover { background: #fff; }
 .story-list-item.is-active { border-color: #dce5dc; background: #fff; box-shadow: 0 5px 18px rgb(30 45 34 / 4%); }
+.story-list-select { width: 100%; min-width: 0; padding: 7px; border: 0; border-radius: 5px; background: transparent; text-align: left; }
+.story-list-select:hover { background: #f7f9f6; }
+.story-list-select:focus-visible, .story-list-delete:focus-visible { outline: 2px solid rgb(81 119 102 / 42%); outline-offset: 1px; }
+.story-list-delete { width: 30px; height: 30px; padding: 7px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #a44c3b; cursor: pointer; opacity: 0; visibility: hidden; transform: translateX(3px); transition: opacity .16s ease, transform .16s ease, background .16s ease, visibility .16s; }
+.story-list-delete svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+.story-list-item:hover .story-list-delete, .story-list-item:focus-within .story-list-delete { opacity: 1; visibility: visible; transform: none; }
+.story-list-delete:hover { background: #fff0ec; }
+.story-list-delete:disabled { cursor: wait; }
 .story-list-title { display: block; overflow: hidden; color: #354139; font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; font-weight: 600; line-height: 1.7; text-overflow: ellipsis; white-space: nowrap; }
 .story-list-meta { margin-top: 4px; display: block; color: #969d96; font-size: 9px; }
 .sidebar-note { margin: 25px 6px; color: #8a938c; font-family: "Noto Sans Bengali", sans-serif; font-size: 10px; line-height: 1.8; }
@@ -130,4 +138,8 @@ input:focus, textarea:focus { border-color: #749481; box-shadow: 0 0 0 3px rgb(8
   .photo-upload .preview-toggle { align-self: flex-end; }
   .form-footer { align-items: flex-start; flex-direction: column; gap: 15px; }
   .form-actions { width: 100%; justify-content: flex-end; }
+}
+
+@media (hover: none) {
+  .story-list-delete { opacity: 1; visibility: visible; transform: none; }
 }

@@ -27,6 +27,7 @@ let activeIndex = -1;
 let messageTimer;
 let photoPreviewUrl = "";
 const maximumPhotoBytes = 5 * 1024 * 1024;
+let deletingPost = false;
 
 function showNotice(element, message, isError = true) {
   element.textContent = message;
@@ -109,19 +110,72 @@ function readFileAsDataUrl(file) {
 function renderPostList() {
   storyList.replaceChildren();
   posts.forEach((post, index) => {
-    const button = document.createElement("button");
-    button.className = `story-list-item${index === activeIndex ? " is-active" : ""}`;
-    button.type = "button";
+    const item = document.createElement("div");
+    item.className = `story-list-item${index === activeIndex ? " is-active" : ""}`;
+    const selectButton = document.createElement("button");
+    selectButton.className = "story-list-select";
+    selectButton.type = "button";
+    selectButton.disabled = deletingPost;
     const title = document.createElement("span");
     title.className = "story-list-title";
     title.textContent = post.title || "শিরোনামহীন পোস্ট";
     const meta = document.createElement("span");
     meta.className = "story-list-meta";
     meta.textContent = `${post.category || "পোস্ট"} · ${post.published === false ? "খসড়া" : "প্রকাশিত"}`;
-    button.append(title, meta);
-    button.addEventListener("click", () => selectPost(index));
-    storyList.append(button);
+    selectButton.append(title, meta);
+    selectButton.addEventListener("click", () => selectPost(index));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "story-list-delete";
+    deleteButton.type = "button";
+    deleteButton.disabled = deletingPost;
+    deleteButton.setAttribute("aria-label", `এই পোস্ট মুছুন: ${post.title || "শিরোনামহীন পোস্ট"}`);
+    deleteButton.title = "পোস্ট মুছুন";
+    deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"></path></svg>';
+    deleteButton.addEventListener("click", () => deletePost(index));
+
+    item.append(selectButton, deleteButton);
+    storyList.append(item);
   });
+}
+
+async function deletePost(index) {
+  if (deletingPost || !Number.isInteger(index) || index < 0 || index >= posts.length) return;
+  const postTitle = posts[index].title || "শিরোনামহীন পোস্ট";
+  if (!window.confirm(`“${postTitle}” পোস্টটি মুছে ফেলবেন?`)) return;
+
+  deletingPost = true;
+  const controls = [
+    document.querySelector("#new-story"),
+    storyForm.querySelector(".save-button"),
+    document.querySelector("#delete-story"),
+    ...storyList.querySelectorAll("button"),
+  ];
+  controls.forEach((control) => { control.disabled = true; });
+  try {
+    const nextPosts = posts.filter((_, postIndex) => postIndex !== index);
+    const result = await apiRequest("/api/content", {
+      method: "PUT",
+      body: JSON.stringify({ posts: nextPosts, sha: contentSha }),
+    });
+    if (typeof result.sha !== "string") throw new Error("The server did not confirm the deletion.");
+    posts = nextPosts;
+    contentSha = result.sha;
+    deletingPost = false;
+    if (index === activeIndex) {
+      if (posts.length) selectPost(Math.min(index, posts.length - 1));
+      else startNewPost();
+    } else if (index < activeIndex) {
+      selectPost(activeIndex - 1);
+    }
+    showNotice(editorMessage, "পোস্টটি মুছে ফেলা হয়েছে।", false);
+  } catch (error) {
+    showNotice(editorMessage, error.message);
+  } finally {
+    deletingPost = false;
+    controls.forEach((control) => { control.disabled = false; });
+    renderPostList();
+  }
 }
 
 function selectPost(index) {
@@ -312,6 +366,7 @@ document.querySelector("#logout-button").addEventListener("click", () => {
 
 storyForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (deletingPost) return;
   const saveButton = storyForm.querySelector(".save-button");
   saveButton.disabled = true;
   document.querySelector("#save-state").textContent = "সংরক্ষণ হচ্ছে...";
@@ -342,26 +397,7 @@ storyForm.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#delete-story").addEventListener("click", async () => {
-  if (activeIndex < 0 || !window.confirm("এই পোস্টটি মুছে ফেলতে চান?")) return;
-  const button = document.querySelector("#delete-story");
-  button.disabled = true;
-  try {
-    const nextPosts = posts.filter((_, index) => index !== activeIndex);
-    const result = await apiRequest("/api/content", {
-      method: "PUT",
-      body: JSON.stringify({ posts: nextPosts, sha: contentSha }),
-    });
-    if (typeof result.sha !== "string") throw new Error("The server did not confirm the deletion.");
-    posts = nextPosts;
-    contentSha = result.sha;
-    if (posts.length) selectPost(Math.min(activeIndex, posts.length - 1));
-    else startNewPost();
-    showNotice(editorMessage, "পোস্টটি মুছে ফেলা হয়েছে।", false);
-  } catch (error) {
-    showNotice(editorMessage, error.message);
-  } finally {
-    button.disabled = false;
-  }
+  await deletePost(activeIndex);
 });
 
 previewToggle.addEventListener("click", () => {
