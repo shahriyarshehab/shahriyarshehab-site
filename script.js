@@ -27,8 +27,10 @@ function safeImage(value) {
 }
 
 function createStoryCard(story, index) {
+  const column = document.createElement("div");
+  column.className = "col-12 col-md-6 col-lg-4 d-flex";
   const button = document.createElement("button");
-  button.className = "story-card";
+  button.className = "story-card w-100";
   button.type = "button";
   button.setAttribute("aria-label", `গল্প পড়ুন: ${story.title}`);
 
@@ -66,9 +68,10 @@ function createStoryCard(story, index) {
   read.innerHTML = `পুরো গল্প <span aria-hidden="true">↗</span>`;
   content.append(meta, title, excerpt, read);
   button.append(image, content);
+  column.append(button);
   button.addEventListener("click", () => openStory(story));
   button.style.setProperty("--card-order", index);
-  return button;
+  return column;
 }
 
 function renderFilters() {
@@ -153,5 +156,5 @@ fetch(`content/posts.json?v=${Date.now()}`, { cache: "no-store" })
   })
   .catch((error) => {
     console.error(error);
-    postList.innerHTML = '<p class="loading-note">গল্পগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
+    postList.innerHTML = '<p class="loading-note col-12">গল্পগুলো এখন লোড করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</p>';
   });

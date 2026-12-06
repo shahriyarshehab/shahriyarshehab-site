@@ -22,6 +22,8 @@
 body {
   min-width: 320px;
   margin: 0;
+  color: var(--ink);
+  font-family: "DM Sans", "Noto Sans Bengali", sans-serif;
   background:
     radial-gradient(ellipse at 93% 2%, rgb(227 233 218 / 60%), transparent 29rem),
     var(--paper);
@@ -209,9 +211,9 @@ a { color: inherit; text-decoration: none; }
   transition: color .2s, background .2s, border-color .2s;
 }
 .filter-button:hover, .filter-button[aria-pressed="true"] { border-color: var(--green-dark); background: var(--green-dark); color: white; }
-.story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .story-card {
   min-width: 0;
+  height: 100%;
   padding: 0;
   overflow: hidden;
   border: 1px solid #e4e6de;
@@ -234,7 +236,7 @@ a { color: inherit; text-decoration: none; }
 .card-excerpt { min-height: 52px; margin: 0; overflow: hidden; overflow-wrap: anywhere; color: #80877f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; line-height: 1.9; }
 .card-read { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; color: var(--green-dark); font-family: "Noto Sans Bengali", sans-serif; font-size: 11px; font-weight: 600; }
 .card-read span { font-family: "DM Sans", sans-serif; font-size: 14px; }
-.loading-note, .empty-state { grid-column: 1 / -1; padding: 35px 0; color: var(--muted); font-family: "Noto Sans Bengali", sans-serif; font-size: 14px; text-align: center; }
+.loading-note, .empty-state { padding: 35px 0; color: var(--muted); font-family: "Noto Sans Bengali", sans-serif; font-size: 14px; text-align: center; }
 .empty-state { margin: 0; }
 
 .about-section {
@@ -321,7 +323,6 @@ a { color: inherit; text-decoration: none; }
   .hero-copy { padding-left: 0; }
   .hero-art { min-height: 350px; }
   .hero h1 { font-size: clamp(38px, 5.4vw, 48px); }
-  .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-section { padding-inline: 42px; grid-template-columns: 150px 1fr; gap: 35px; }
   .about-mark { width: 145px; height: 145px; font-size: 43px; }
 }
@@ -349,7 +350,7 @@ a { color: inherit; text-decoration: none; }
   .search-box { width: 100%; }
   .filter-row { margin-block: 21px 16px; gap: 7px; }
   .filter-button { padding: 7px 11px; }
-  .story-grid { grid-template-columns: 1fr; gap: 15px; }
+  .story-grid { --bs-gutter-x: 15px; --bs-gutter-y: 15px; }
   .story-card { display: grid; grid-template-columns: 38% 1fr; align-items: stretch; }
   .card-image { min-height: 100%; aspect-ratio: auto; }
   .card-content { padding: 14px 14px 15px; }
