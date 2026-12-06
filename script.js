@@ -4,11 +4,34 @@ const searchInput = document.querySelector("#story-search");
 const emptyState = document.querySelector("#empty-state");
 const articleDialog = document.querySelector("#story-dialog");
 const heroArt = document.querySelector("#hero-art");
+const themeToggle = document.querySelector("#theme-toggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 const fallbackImage = "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85";
 let stories = [];
 let selectedCategory = "সব লেখা";
 
 document.querySelector("#current-year").textContent = new Date().getFullYear().toLocaleString("bn-BD");
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-label", isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন");
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeColor.content = isDark ? "#111016" : "#f5f2eb";
+
+  if (persist) {
+    try {
+      localStorage.setItem("site-theme", isDark ? "dark" : "light");
+    } catch (error) {
+      console.warn("Could not save theme preference", error);
+    }
+  }
+}
+
+applyTheme(document.documentElement.dataset.theme);
+themeToggle.addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+});
 
 const revealObserver = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ? new IntersectionObserver((entries, observer) => {
