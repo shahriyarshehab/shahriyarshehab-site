@@ -17,9 +17,9 @@ function formatDate(value) {
 }
 
 function safeImage(value) {
-  if (typeof value !== "string") return fallbackImage;
+  if (typeof value !== "string" || !value.trim()) return fallbackImage;
   try {
-    const url = new URL(value, window.location.origin);
+    const url = new URL(value.trim(), window.location.origin);
     return ["https:", "http:"].includes(url.protocol) ? url.href : fallbackImage;
   } catch {
     return fallbackImage;
